@@ -412,7 +412,7 @@ func (g *generator) getFormattedValue(m *descriptorpb.MethodDescriptorProto, fie
 }
 
 func (g *generator) enumValue(f *descriptorpb.FieldDescriptorProto, expr string) (string, bool) {
-	if !g.cfg.restNumericEnum || f.GetType() != fieldTypeEnum || !g.featureEnabled(NumericEnumRequestParamFeature) {
+	if !g.cfg.restNumericEnum || f.GetType() != fieldTypeEnum {
 		return expr, false
 	}
 	return fmt.Sprintf("int32(%s)", expr), true
