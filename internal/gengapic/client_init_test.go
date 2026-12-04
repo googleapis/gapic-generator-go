@@ -675,6 +675,28 @@ func TestClientInit(t *testing.T) {
 			wantNumSnps: 6,
 		},
 		{
+			tstName: "lro_rest_client_init",
+			mixins: mixins{
+				"google.longrunning.Operations": operationsMethods(),
+			},
+			servName:  "Foo",
+			serv:      servLRO,
+			parameter: proto.String("go-gapic-package=path;mypackage,transport=rest"),
+			imports: map[pbinfo.ImportSpec]bool{
+				{Name: "httptransport", Path: "google.golang.org/api/transport/http"}:                  true,
+				{Name: "longrunningpb", Path: "cloud.google.com/go/longrunning/autogen/longrunningpb"}: true,
+				{Name: "lroauto", Path: "cloud.google.com/go/longrunning/autogen"}:                     true,
+				{Name: "mypackagepb", Path: "github.com/googleapis/mypackage"}:                         true,
+				{Path: "context"}:                                     true,
+				{Path: "google.golang.org/api/option"}:                true,
+				{Path: "google.golang.org/api/option/internaloption"}: true,
+				{Path: "google.golang.org/grpc"}:                      true,
+				{Path: "log/slog"}:                                    true,
+				{Path: "net/http"}:                                    true,
+			},
+			wantNumSnps: 6,
+		},
+		{
 			tstName:   "deprecated_client_init",
 			servName:  "",
 			serv:      servDeprecated,

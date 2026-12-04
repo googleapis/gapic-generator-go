@@ -245,6 +245,7 @@ func (g *generator) restClientUtilities(serv *descriptorpb.ServiceDescriptorProt
 		p("lroOpts := []option.ClientOption{")
 		p("  option.WithHTTPClient(httpClient),")
 		p("  option.WithEndpoint(endpoint),")
+		p("  option.WithLogger(c.logger),")
 		p("}")
 		p("opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)")
 		p("if err != nil {")
@@ -256,12 +257,14 @@ func (g *generator) restClientUtilities(serv *descriptorpb.ServiceDescriptorProt
 		}
 		p("c.LROClient = &opClient")
 		p("")
+		g.imports[pbinfo.ImportSpec{Path: "google.golang.org/api/option"}] = true
 	}
 	if hasCustomOp {
 		opServName := pbinfo.ReduceServName(opServ.GetName(), g.cfg.pkgName)
 		p("o := []option.ClientOption{")
 		p("  option.WithHTTPClient(httpClient),")
 		p("  option.WithEndpoint(endpoint),")
+		p("  option.WithLogger(c.logger),")
 		p("}")
 		p("opC, err := New%sRESTClient(ctx, o...)", opServName)
 		p("if err != nil {")
