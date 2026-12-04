@@ -429,7 +429,11 @@ func (g *generator) grpcClientUtilities(serv *descriptorpb.ServiceDescriptorProt
 	p("")
 
 	if hasRPCForLRO {
-		p("  client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))")
+		p("  lroOpts := []option.ClientOption{")
+		p("    gtransport.WithConnPool(connPool),")
+		p("    option.WithLogger(c.logger),")
+		p("  }")
+		p("  client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)")
 		p("  if err != nil {")
 		p("    // This error \"should not happen\", since we are just reusing old connection pool")
 		p("    // and never actually need to dial.")
@@ -444,6 +448,7 @@ func (g *generator) grpcClientUtilities(serv *descriptorpb.ServiceDescriptorProt
 			p(`client.LROClient.SetSourceAPIVersion(%q)`, apiVersion)
 		}
 		p("  c.LROClient = &client.LROClient")
+		g.imports[pbinfo.ImportSpec{Path: "google.golang.org/api/option"}] = true
 	}
 
 	p("  return &client, nil")
