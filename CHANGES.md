@@ -1,5 +1,13 @@
 # Changes
 
+## [0.66.2](https://github.com/googleapis/gapic-generator-go/compare/v0.66.1...v0.66.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **genapic:** use numeric enums for REST URLs to match JSON body ([#1844](https://github.com/googleapis/gapic-generator-go/issues/1844)) ([2a4ab2d](https://github.com/googleapis/gapic-generator-go/commit/2a4ab2d149b5cba3a2670c5bd669259284be38d0))
+* propagate logger from main service client to LRO ([#1848](https://github.com/googleapis/gapic-generator-go/issues/1848)) ([6f16a19](https://github.com/googleapis/gapic-generator-go/commit/6f16a19a7b2a9d5742820eb64f1d6230ea926f0b))
+
 ## [0.66.1](https://github.com/googleapis/gapic-generator-go/compare/v0.66.0...v0.66.1) (2026-11-09)
 
 
