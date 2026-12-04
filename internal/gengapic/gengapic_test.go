@@ -441,8 +441,7 @@ func TestGenGRPCMethods(t *testing.T) {
 				{Path: "github.com/googleapis/gax-go/v2/callctx"}:      true,
 				{Name: "gax", Path: "github.com/googleapis/gax-go/v2"}: true,
 			},
-		},
-		{
+		}, {
 			m: &descriptorpb.MethodDescriptorProto{
 				Name:       proto.String("GetManyThings"),
 				InputType:  proto.String(".my.pkg.PageInputType"),
@@ -1893,5 +1892,63 @@ func TestSelectiveGapicMetadata(t *testing.T) {
 
 	if diff := cmp.Diff(g.metadata, want, cmp.Comparer(proto.Equal)); diff != "" {
 		t.Errorf("gapic_metadata got(-),want(+):\n%s", diff)
+	}
+}
+
+func TestGetFormattedValueEnum(t *testing.T) {
+	otherFile := &descriptorpb.FileDescriptorProto{
+		Package: proto.String("other.pkg"),
+		Options: &descriptorpb.FileOptions{GoPackage: proto.String("other.com/otherpb")},
+	}
+	color := &descriptorpb.EnumDescriptorProto{Name: proto.String("Color")}
+	req := &descriptorpb.DescriptorProto{
+		Name: proto.String("Request"),
+		Field: []*descriptorpb.FieldDescriptorProto{{
+			Name:     proto.String("color"),
+			Type:     typep(descriptorpb.FieldDescriptorProto_TYPE_ENUM),
+			TypeName: proto.String(".other.pkg.Color"),
+		}},
+	}
+	m := &descriptorpb.MethodDescriptorProto{InputType: proto.String(".my.pkg.Request")}
+
+	for _, tst := range []struct {
+		name            string
+		restNumericEnum bool
+		want            string
+		wantImports     map[pbinfo.ImportSpec]bool
+	}{
+		{
+			name:            "numeric enums skip the enum package import",
+			restNumericEnum: true,
+			want:            "int32(req.GetColor())",
+			wantImports:     map[pbinfo.ImportSpec]bool{},
+		},
+		{
+			name:            "string enums import the enum package",
+			restNumericEnum: false,
+			want:            "otherpb.Color_name[int32(req.GetColor())]",
+			wantImports:     map[pbinfo.ImportSpec]bool{{Name: "otherpb", Path: "other.com/otherpb"}: true},
+		},
+	} {
+		t.Run(tst.name, func(t *testing.T) {
+			g := &generator{
+				cfg:     &generatorConfig{restNumericEnum: tst.restNumericEnum},
+				imports: map[pbinfo.ImportSpec]bool{},
+				descInfo: pbinfo.Info{
+					Type:       map[string]pbinfo.ProtoType{".my.pkg.Request": req, ".other.pkg.Color": color},
+					ParentFile: map[proto.Message]*descriptorpb.FileDescriptorProto{color: otherFile},
+				},
+			}
+			got, err := g.getFormattedValue(m, "color", "req.GetColor()")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tst.want {
+				t.Errorf("getFormattedValue() = %q, want %q", got, tst.want)
+			}
+			if diff := cmp.Diff(tst.wantImports, g.imports); diff != "" {
+				t.Errorf("imports mismatch (-want +got):\n%s", diff)
+			}
+		})
 	}
 }
