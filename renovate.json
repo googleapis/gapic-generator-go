@@ -8,7 +8,8 @@
   "ignoreDeps": [
     "bazel_gazelle",
     "com_google_protobuf",
-    "io_bazel_rules_go"
+    "io_bazel_rules_go",
+    "rules_java"
   ],
   "rebaseWhen": "behind-base-branch",
   "labels": [
