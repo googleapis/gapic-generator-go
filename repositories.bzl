@@ -184,8 +184,8 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "com_github_googleapis_gapic_showcase",
         importpath = "github.com/googleapis/gapic-showcase",
-        sum = "h1:+b9D7k+A39+Bp2ylvyo+vH9eIbA7ZZqOBxbBD1KhRXU=",
-        version = "v0.45.0",
+        sum = "h1:5g2Z6PpWCvVemXxENDM/5Po/gNC26d0D5P7WJ1yfig0=",
+        version = "v0.46.0",
     )
     go_repository(
         name = "com_github_googleapis_gax_go_v2",
@@ -195,8 +195,8 @@ def com_googleapis_gapic_generator_go_repositories():
             "gazelle:resolve proto proto google/rpc/code.proto @com_google_googleapis//google/rpc:code_proto",
         ],
         importpath = "github.com/googleapis/gax-go/v2",
-        sum = "h1:qe2iQOUzxb3fd6x6ewpIEixPQhJ+0Ihc/RRZhKA/2g0=",
-        version = "v2.27.0",
+        sum = "h1:inIJN95bs7elpT5vLMPVrH15REtfKuny3Wpdc7Q+7xA=",
+        version = "v2.27.1",
     )
     go_repository(
         name = "com_github_googleapis_grpc_fallback_go",
@@ -436,8 +436,8 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "com_google_cloud_go_bigquery",
         importpath = "cloud.google.com/go/bigquery",
-        sum = "h1:myB248FQospbsii+8RWgZZu2hTB4RRITATBPS0xGGcg=",
-        version = "v1.86.3",
+        sum = "h1:sxL6//g7a8ClT3XTT3tW6pRSDVTd2o7ionDpKjFeSw8=",
+        version = "v1.86.4",
     )
     go_repository(
         name = "com_google_cloud_go_cloudtasks",
@@ -472,8 +472,8 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "com_google_cloud_go_dataproc_v2",
         importpath = "cloud.google.com/go/dataproc/v2",
-        sum = "h1:0AlNQBHE3v3ySsNdwo5wPeqh5AAQpFOiJe/+0zKw43Q=",
-        version = "v2.28.1",
+        sum = "h1:knuL+7V2xTjz7072EK9p/c8/rU9UC4oloP2So4oLzfU=",
+        version = "v2.29.0",
     )
     go_repository(
         name = "com_google_cloud_go_documentai",
@@ -709,14 +709,14 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "org_golang_google_genproto",
         importpath = "google.golang.org/genproto",
-        sum = "h1:E6O8KnrpXBQr3/IqBg/5yrW1K26wJBskvKbJHKuOBRk=",
-        version = "v0.0.0-20261123191846-1e707ab9fbc2",
+        sum = "h1:/rWOVMFf4eWd7HmxeSULtqoe+v4hErQgTmNbqXUlT5g=",
+        version = "v0.0.0-20261208174415-ec42e8b014cb",
     )
     go_repository(
         name = "org_golang_google_genproto_googleapis_api",
         importpath = "google.golang.org/genproto/googleapis/api",
-        sum = "h1:7CbYDSDM5xqpq8v2tNm+Q057COf1lvA0gorVk+304tY=",
-        version = "v0.0.0-20261118221215-c8830f628b3f",
+        sum = "h1:gCcQH4NWwNzKNSZECKA7HFLmPqPzLjpi1wdn/9jHybE=",
+        version = "v0.0.0-20261202194610-22e8acf14972",
     )
     go_repository(
         name = "org_golang_google_genproto_googleapis_bytestream",
@@ -727,14 +727,14 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "org_golang_google_genproto_googleapis_rpc",
         importpath = "google.golang.org/genproto/googleapis/rpc",
-        sum = "h1:FCWn4wv5of/ooWpbWDIeOXqI3+h2MGnV7SvvcJ8f+bQ=",
-        version = "v0.0.0-20261123191846-1e707ab9fbc2",
+        sum = "h1:Pv75o/IxG1jCEKnH/tjhqX6zHQaPnAnhiYqDpHPdrcA=",
+        version = "v0.0.0-20261208174415-ec42e8b014cb",
     )
     go_repository(
         name = "org_golang_google_grpc",
         importpath = "google.golang.org/grpc",
-        sum = "h1:BPBCfuVRQ1qvBhKDOq9uvQllMvO59rKsYhXpp7Dd8vw=",
-        version = "v1.85.0",
+        sum = "h1:Kr3YAQWURn2+s1MQ1P2VEfbUAID2sTnOByfgsilL1zg=",
+        version = "v1.85.1",
     )
 
     #keep: frozen due to https://github.com/googleapis/gapic-generator-go/issues/1608
