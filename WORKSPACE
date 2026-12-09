@@ -27,9 +27,9 @@ http_archive(
 
 http_archive(
     name = "bazel_features",
-    sha256 = "0788cf12ae161091e328a9b2920b96d20b0116749ceb7e2ba2dd983be7a6c90a",
-    strip_prefix = "bazel_features-1.56.0",
-    url = "https://github.com/bazel-contrib/bazel_features/releases/download/v1.56.0/bazel_features-v1.56.0.tar.gz",
+    sha256 = "6791dbf85c0a8edf5be06d74bdf5161470dc91a802f4734cbf84d7d335cb3d9e",
+    strip_prefix = "bazel_features-1.57.0",
+    url = "https://github.com/bazel-contrib/bazel_features/releases/download/v1.57.0/bazel_features-v1.57.0.tar.gz",
 )
 
 load("@bazel_features//:deps.bzl", "bazel_features_deps")
@@ -110,9 +110,9 @@ com_googleapis_gapic_generator_go_repositories()
 
 http_archive(
     name = "rules_python",
-    sha256 = "693759df31e7cd2efa44378207a7d487c40145d32a54878005af47dee27bef72",
-    strip_prefix = "rules_python-2.5.1",
-    url = "https://github.com/bazelbuild/rules_python/releases/download/2.5.1/rules_python-2.5.1.tar.gz",
+    sha256 = "44e988b012873b47c710f53bfcd561e023f90417eb2991da61cf9205e2f16f6a",
+    strip_prefix = "rules_python-2.5.2",
+    url = "https://github.com/bazelbuild/rules_python/releases/download/2.5.2/rules_python-2.5.2.tar.gz",
 )
 
 load("@rules_python//python:repositories.bzl", "py_repositories")
