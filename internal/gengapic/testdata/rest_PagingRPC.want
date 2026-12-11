@@ -1,4 +1,5 @@
 func (c *fooRESTClient) PagingRPC(ctx context.Context, req *foopb.PagedFooRequest, opts ...gax.CallOption) *FooIterator {
+	opts = append((*c.CallOptions).PagingRPC[0:len((*c.CallOptions).PagingRPC):len((*c.CallOptions).PagingRPC)], opts...)
 	it := &FooIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}

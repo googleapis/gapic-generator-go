@@ -21,6 +21,7 @@ func (c *fooRESTClient) LongrunningRPC(ctx context.Context, req *foopb.Foo, opts
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.foo.v1.FooService/LongrunningRPC")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/foo")
 	}
+	opts = append((*c.CallOptions).LongrunningRPC[0:len((*c.CallOptions).LongrunningRPC):len((*c.CallOptions).LongrunningRPC)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
