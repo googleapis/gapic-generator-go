@@ -750,6 +750,7 @@ func (g *generator) serverStreamRESTCall(servName string, s *descriptorpb.Servic
 	g.insertRequestHeaders(m, rest)
 	g.injectTelemetryContext(m, info)
 
+	g.appendCallOpts(m)
 	p("var streamClient *%s", streamClient)
 	p("e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {")
 	p(`  if settings.Path != "" {`)
@@ -895,6 +896,7 @@ func (g *generator) pagingRESTCall(servName string, m *descriptorpb.MethodDescri
 
 	p("func (c *%s) %s(ctx context.Context, req *%s.%s, opts ...gax.CallOption) *%s {",
 		lowcaseServName, g.methodName(m), inSpec.Name, inType.GetName(), pt.iterTypeName)
+	g.appendCallOpts(m)
 	p("it := &%s{}", pt.iterTypeName)
 	p("req = proto.CloneOf(req)")
 
@@ -1001,7 +1003,6 @@ func (g *generator) lroRESTCall(servName string, m *descriptorpb.MethodDescripto
 	// TODO(noahdietz): handle cancellation, metadata, osv.
 	// TODO(noahdietz): handle http headers
 	// TODO(noahdietz): handle deadlines?
-	// TODO(noahdietz): handle calloptions
 
 	body, logBody := "nil", "nil"
 	verb := strings.ToUpper(info.verb)
@@ -1034,6 +1035,7 @@ func (g *generator) lroRESTCall(servName string, m *descriptorpb.MethodDescripto
 	g.insertRequestHeaders(m, rest)
 	g.injectTelemetryContext(m, info)
 
+	g.appendCallOpts(m)
 	p("unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}")
 	p("resp := &%s.%s{}", outSpec.Name, outType.GetName())
 	p("e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {")
@@ -1103,7 +1105,6 @@ func (g *generator) emptyUnaryRESTCall(servName string, m *descriptorpb.MethodDe
 	// TODO(dovs): handle cancellation, metadata, osv.
 	// TODO(dovs): handle http headers
 	// TODO(dovs): handle deadlines
-	// TODO(dovs): handle call options
 
 	body, logBody := "nil", "nil"
 	verb := strings.ToUpper(info.verb)
@@ -1137,6 +1138,7 @@ func (g *generator) emptyUnaryRESTCall(servName string, m *descriptorpb.MethodDe
 	g.insertRequestHeaders(m, rest)
 	g.injectTelemetryContext(m, info)
 
+	g.appendCallOpts(m)
 	p("return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {")
 	p(`  if settings.Path != "" {`)
 	p("    baseUrl.Path = settings.Path")
