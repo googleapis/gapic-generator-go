@@ -5,10 +5,6 @@ image:
 	docker build -t gcr.io/gapic-images/gapic-generator-go .
 	rm protoc-gen-go_gapic
 
-test-go-cli:
-	go test github.com/googleapis/gapic-generator-go/internal/gencli
-	./cmd/protoc-gen-go_cli/test.sh
-
 test-gapic:
 	go test github.com/googleapis/gapic-generator-go/internal/gengapic
 
@@ -22,7 +18,6 @@ test:
 
 install:
 	go install ./cmd/protoc-gen-go_gapic
-	go install ./cmd/protoc-gen-go_cli
 
 update-bazel-repos:
 	bazelisk run //:gazelle -- update-repos -from_file=go.mod -prune -to_macro=repositories.bzl%com_googleapis_gapic_generator_go_repositories
@@ -35,8 +30,6 @@ gazelle:
 
 clean:
 	rm -rf testdata
-	rm -rf cmd/protoc-gen-go_cli/testprotos
-	rm -rf cmd/protoc-gen-go_cli/testdata	
 	rm -rf showcase/gen
 	rm -f showcase/gapic-showcase
 	rm -f showcase/showcase_grpc_service_config.json
