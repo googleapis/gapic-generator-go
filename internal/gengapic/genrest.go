@@ -181,11 +181,11 @@ func (g *generator) restClientUtilities(serv *descriptorpb.ServiceDescriptorProt
 	p("        return nil, err")
 	p("    }")
 	p("")
-	p("    callOpts := default%sRESTCallOptions()", optsName)
+	p("    client := %[1]sClient{CallOptions: default%[2]sRESTCallOptions()}", clientName, optsName)
 	p("    c := &%s{", lowcaseServName)
 	p("        endpoint: endpoint,")
 	p("        httpClient: httpClient,")
-	p("        CallOptions: &callOpts,")
+	p("        CallOptions: &client.CallOptions,")
 	p("        logger: internaloption.GetLogger(opts),")
 	p("    }")
 	p("    c.setGoogleClientInfo()")
@@ -205,7 +205,7 @@ func (g *generator) restClientUtilities(serv *descriptorpb.ServiceDescriptorProt
 		p("        )")
 		p("")
 		for _, m := range methods {
-			p("        callOpts.%s = append(callOpts.%s, gax.WithClientMetrics(metrics))", m.GetName(), m.GetName())
+			p("        client.CallOptions.%s = append(client.CallOptions.%s, gax.WithClientMetrics(metrics))", m.GetName(), m.GetName())
 		}
 		p("    }")
 		p("    if gax.IsFeatureEnabled(\"TRACING\") {")
@@ -220,7 +220,7 @@ func (g *generator) restClientUtilities(serv *descriptorpb.ServiceDescriptorProt
 		p("        )")
 		p("")
 		for _, m := range methods {
-			p("        callOpts.%s = append(callOpts.%s, gax.WithClientTracing(tracing))", m.GetName(), m.GetName())
+			p("        client.CallOptions.%s = append(client.CallOptions.%s, gax.WithClientTracing(tracing))", m.GetName(), m.GetName())
 		}
 		p("    }")
 		p("    if gax.IsFeatureEnabled(\"LOGGING\") {")
@@ -236,7 +236,7 @@ func (g *generator) restClientUtilities(serv *descriptorpb.ServiceDescriptorProt
 		p("        )")
 		p("")
 		for _, m := range methods {
-			p("        callOpts.%s = append(callOpts.%s, gax.WithClientLogging(logging))", m.GetName(), m.GetName())
+			p("        client.CallOptions.%s = append(client.CallOptions.%s, gax.WithClientLogging(logging))", m.GetName(), m.GetName())
 		}
 		p("    }")
 		p("")
@@ -276,7 +276,8 @@ func (g *generator) restClientUtilities(serv *descriptorpb.ServiceDescriptorProt
 	}
 
 	// TODO(dovs): set the LRO client
-	p("    return &%[1]sClient{internalClient: c, CallOptions: callOpts}, nil", clientName)
+	p("    client.internalClient = c")
+	p("    return &client, nil")
 	p("}")
 	p("")
 
@@ -896,6 +897,7 @@ func (g *generator) pagingRESTCall(servName string, m *descriptorpb.MethodDescri
 
 	p("func (c *%s) %s(ctx context.Context, req *%s.%s, opts ...gax.CallOption) *%s {",
 		lowcaseServName, g.methodName(m), inSpec.Name, inType.GetName(), pt.iterTypeName)
+	g.injectTelemetryContext(m, info)
 	g.appendCallOpts(m)
 	p("it := &%s{}", pt.iterTypeName)
 	p("req = proto.CloneOf(req)")

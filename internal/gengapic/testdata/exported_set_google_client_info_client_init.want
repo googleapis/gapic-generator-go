@@ -165,16 +165,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint: endpoint,
 		httpClient: httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger: internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 // setGoogleClientInfo sets the name and version of the application in

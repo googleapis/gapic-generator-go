@@ -913,6 +913,28 @@ func TestCallOptionsApplied(t *testing.T) {
 				t.Errorf("CallOptions.Expand Resolve calls = %d, want 1", spy.called)
 			}
 		})
+
+		t.Run(typ+"/ReplaceCallOptionsStruct", func(t *testing.T) {
+			spy := &callOptionSpy{}
+			orig := client.CallOptions
+			client.CallOptions = &showcase.EchoCallOptions{
+				Echo: []gax.CallOption{spy},
+			}
+			defer func() { client.CallOptions = orig }()
+
+			resp, err := client.Echo(context.Background(), &showcasepb.EchoRequest{
+				Response: &showcasepb.EchoRequest_Content{Content: "hello"},
+			})
+			if err != nil {
+				t.Fatalf("Echo() unexpected error: %v", err)
+			}
+			if got := resp.GetContent(); got != "hello" {
+				t.Errorf("Echo() = %q, want %q", got, "hello")
+			}
+			if spy.called != 1 {
+				t.Errorf("replaced CallOptions.Echo Resolve calls = %d, want 1", spy.called)
+			}
+		})
 	}
 }
 

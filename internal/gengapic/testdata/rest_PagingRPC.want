@@ -1,4 +1,8 @@
 func (c *fooRESTClient) PagingRPC(ctx context.Context, req *foopb.PagedFooRequest, opts ...gax.CallOption) *FooIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.foo.v1.FooService/PagingRPC")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/foo")
+	}
 	opts = append((*c.CallOptions).PagingRPC[0:len((*c.CallOptions).PagingRPC):len((*c.CallOptions).PagingRPC)], opts...)
 	it := &FooIterator{}
 	req = proto.CloneOf(req)

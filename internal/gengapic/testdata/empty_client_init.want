@@ -216,11 +216,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint: endpoint,
 		httpClient: httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger: internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -237,7 +237,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		}),
 		)
 
-		callOpts.Zip = append(callOpts.Zip, gax.WithClientMetrics(metrics))
+		client.CallOptions.Zip = append(client.CallOptions.Zip, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -250,7 +250,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		}),
 		)
 
-		callOpts.Zip = append(callOpts.Zip, gax.WithClientTracing(tracing))
+		client.CallOptions.Zip = append(client.CallOptions.Zip, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -264,10 +264,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		}),
 		)
 
-		callOpts.Zip = append(callOpts.Zip, gax.WithClientLogging(logging))
+		client.CallOptions.Zip = append(client.CallOptions.Zip, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 // setGoogleClientInfo sets the name and version of the application in
