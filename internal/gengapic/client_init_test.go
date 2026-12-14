@@ -977,6 +977,172 @@ func TestGenerateDefaultAudience(t *testing.T) {
 	}
 }
 
+func TestRestCallOptionsStreamingTimeout(t *testing.T) {
+	makeGRPCConf := func(t *testing.T, cpb *conf.ServiceConfig) conf.Config {
+		t.Helper()
+		data, err := protojson.Marshal(cpb)
+		if err != nil {
+			t.Fatal(err)
+		}
+		grpcConf, err := conf.New(bytes.NewReader(data))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return grpcConf
+	}
+
+	retryPolicy := &conf.MethodConfig_RetryPolicy_{
+		RetryPolicy: &conf.MethodConfig_RetryPolicy{
+			InitialBackoff:    &duration.Duration{Nanos: 100000000},
+			MaxBackoff:        &duration.Duration{Seconds: 60},
+			BackoffMultiplier: 1.3,
+			RetryableStatusCodes: []code.Code{
+				code.Code_UNAVAILABLE,
+			},
+		},
+	}
+
+	tests := []struct {
+		name        string
+		methods     []*descriptorpb.MethodDescriptorProto
+		serviceConf *conf.ServiceConfig
+		want        string
+		wantImports map[pbinfo.ImportSpec]bool
+	}{
+		{
+			name: "unary retains timeout and streaming omits timeout while preserving retry",
+			methods: []*descriptorpb.MethodDescriptorProto{
+				{Name: proto.String("Unary")},
+				{Name: proto.String("ServerStream"), ServerStreaming: proto.Bool(true)},
+				{Name: proto.String("ClientStream"), ClientStreaming: proto.Bool(true)},
+				{Name: proto.String("BidiStream"), ClientStreaming: proto.Bool(true), ServerStreaming: proto.Bool(true)},
+			},
+			serviceConf: &conf.ServiceConfig{
+				MethodConfig: []*conf.MethodConfig{
+					{
+						Name: []*conf.MethodConfig_Name{
+							{Service: "bar.FooService"},
+						},
+						Timeout:              duration.New(10 * time.Second),
+						RetryOrHedgingPolicy: retryPolicy,
+					},
+				},
+			},
+			want: `func defaultFooRESTCallOptions() *FooCallOptions {
+	return &FooCallOptions{
+		Unary: []gax.CallOption{
+			gax.WithTimeout(10000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    100 * time.Millisecond,
+					Max:        60000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+				http.StatusServiceUnavailable)
+			}),
+		},
+		ServerStream: []gax.CallOption{
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    100 * time.Millisecond,
+					Max:        60000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+				http.StatusServiceUnavailable)
+			}),
+		},
+		ClientStream: []gax.CallOption{
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    100 * time.Millisecond,
+					Max:        60000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+				http.StatusServiceUnavailable)
+			}),
+		},
+		BidiStream: []gax.CallOption{
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    100 * time.Millisecond,
+					Max:        60000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+				http.StatusServiceUnavailable)
+			}),
+		},
+	}
+}
+
+`,
+			wantImports: map[pbinfo.ImportSpec]bool{
+				{Path: "time"}: true,
+			},
+		},
+		{
+			name: "streaming-only timeout-only service omits time import",
+			methods: []*descriptorpb.MethodDescriptorProto{
+				{Name: proto.String("ServerStream"), ServerStreaming: proto.Bool(true)},
+				{Name: proto.String("ClientStream"), ClientStreaming: proto.Bool(true)},
+				{Name: proto.String("BidiStream"), ClientStreaming: proto.Bool(true), ServerStreaming: proto.Bool(true)},
+			},
+			serviceConf: &conf.ServiceConfig{
+				MethodConfig: []*conf.MethodConfig{
+					{
+						Name: []*conf.MethodConfig_Name{
+							{Service: "bar.FooService"},
+						},
+						Timeout: duration.New(30 * time.Second),
+					},
+				},
+			},
+			want: `func defaultFooRESTCallOptions() *FooCallOptions {
+	return &FooCallOptions{
+		ServerStream: []gax.CallOption{
+		},
+		ClientStream: []gax.CallOption{
+		},
+		BidiStream: []gax.CallOption{
+		},
+	}
+}
+
+`,
+			wantImports: map[pbinfo.ImportSpec]bool{},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			serv := &descriptorpb.ServiceDescriptorProto{
+				Name:   proto.String("FooService"),
+				Method: tc.methods,
+			}
+			f := &descriptorpb.FileDescriptorProto{
+				Package: proto.String("bar"),
+				Service: []*descriptorpb.ServiceDescriptorProto{serv},
+			}
+			g := generator{
+				imports:  map[pbinfo.ImportSpec]bool{},
+				descInfo: pbinfo.Of([]*descriptorpb.FileDescriptorProto{f}),
+				cfg: &generatorConfig{
+					transports:        []transport{rest},
+					gRPCServiceConfig: makeGRPCConf(t, tc.serviceConf),
+				},
+			}
+
+			g.restCallOptions(serv, "Foo")
+
+			if diff := cmp.Diff(g.pt.String(), tc.want); diff != "" {
+				t.Errorf("restCallOptions() (-got,+want):\n%s", diff)
+			}
+			if diff := cmp.Diff(g.imports, tc.wantImports); diff != "" {
+				t.Errorf("restCallOptions() imports (-got,+want):\n%s", diff)
+			}
+		})
+	}
+}
+
 // mixinDescriptors is used for testing purposes only.
 func mixinDescriptors() []*descriptorpb.FileDescriptorProto {
 	files := []*descriptorpb.FileDescriptorProto{}

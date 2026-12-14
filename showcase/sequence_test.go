@@ -202,3 +202,69 @@ func Test_Sequence_Retry(t *testing.T) {
 		}
 	}
 }
+
+func Test_Sequence_Retry_CallOptions(t *testing.T) {
+	defer check(t)
+	responses := []*showcasepb.Sequence_Response{
+		{
+			Status: status.New(codes.Unavailable, "Unavailable").Proto(),
+			Delay:  durationpb.New(50 * time.Millisecond),
+		},
+		{
+			Status: status.New(codes.Unavailable, "Unavailable").Proto(),
+			Delay:  durationpb.New(50 * time.Millisecond),
+		},
+		{
+			Status: status.New(codes.OK, "OK").Proto(),
+		},
+	}
+
+	for typ, client := range map[string]*showcase.SequenceClient{"grpc": sequenceClient, "rest": sequenceRESTClient} {
+		t.Run(typ, func(t *testing.T) {
+			seq, err := client.CreateSequence(context.Background(), &showcasepb.CreateSequenceRequest{
+				Sequence: &showcasepb.Sequence{Responses: responses},
+			})
+			if err != nil {
+				t.Fatalf("CreateSequence(retry): unexpected err %+v", err)
+			}
+
+			bo := gax.Backoff{
+				Initial:    50 * time.Millisecond,
+				Max:        1000 * time.Millisecond,
+				Multiplier: 2.00,
+			}
+			var retryOpt gax.CallOption
+			if typ == "grpc" {
+				retryOpt = gax.WithRetry(func() gax.Retryer {
+					return gax.OnCodes([]codes.Code{codes.Unavailable}, bo)
+				})
+			} else {
+				retryOpt = gax.WithRetry(func() gax.Retryer {
+					return gax.OnHTTPCodes(bo, http.StatusServiceUnavailable)
+				})
+			}
+
+			orig := client.CallOptions.AttemptSequence
+			client.CallOptions.AttemptSequence = append(append([]gax.CallOption(nil), orig...), retryOpt)
+			defer func() { client.CallOptions.AttemptSequence = orig }()
+
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+
+			// Pass no per-call options to verify Client.CallOptions.AttemptSequence is applied.
+			if err := client.AttemptSequence(ctx, &showcasepb.AttemptSequenceRequest{Name: seq.GetName()}); err != nil {
+				t.Fatalf("AttemptSequence() unexpected error: %v", err)
+			}
+
+			r := seq.GetName() + "/sequenceReport"
+			report, err := client.GetSequenceReport(context.Background(), &showcasepb.GetSequenceReportRequest{Name: r})
+			if err != nil {
+				t.Fatalf("GetSequenceReport() unexpected error: %v", err)
+			}
+
+			if got, want := len(report.GetAttempts()), len(responses); got != want {
+				t.Errorf("len(attempts) = %d, want %d", got, want)
+			}
+		})
+	}
+}
