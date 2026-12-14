@@ -820,6 +820,102 @@ func TestTestIamPermissions_doesNotExist(t *testing.T) {
 	}
 }
 
+type callOptionSpy struct {
+	called int
+}
+
+func (s *callOptionSpy) Resolve(*gax.CallSettings) {
+	s.called++
+}
+
+func TestCallOptionsApplied(t *testing.T) {
+	defer check(t)
+
+	for typ, client := range map[string]*showcase.EchoClient{"grpc": echo, "rest": echoREST} {
+		t.Run(typ+"/PagedExpand", func(t *testing.T) {
+			spy := &callOptionSpy{}
+			orig := client.CallOptions.PagedExpand
+			client.CallOptions.PagedExpand = append(append([]gax.CallOption(nil), orig...), spy)
+			defer func() { client.CallOptions.PagedExpand = orig }()
+
+			iter := client.PagedExpand(context.Background(), &showcasepb.PagedExpandRequest{
+				Content:  "foo bar biz baz",
+				PageSize: 2,
+			})
+			for {
+				_, err := iter.Next()
+				if err == iterator.Done {
+					break
+				}
+				if err != nil {
+					t.Fatalf("PagedExpand().Next() unexpected error: %v", err)
+				}
+			}
+			if spy.called < 2 {
+				t.Errorf("CallOptions.PagedExpand Resolve calls = %d, want >= 2", spy.called)
+			}
+		})
+
+		t.Run(typ+"/Wait", func(t *testing.T) {
+			spy := &callOptionSpy{}
+			orig := client.CallOptions.Wait
+			client.CallOptions.Wait = append(append([]gax.CallOption(nil), orig...), spy)
+			defer func() { client.CallOptions.Wait = orig }()
+
+			op, err := client.Wait(context.Background(), &showcasepb.WaitRequest{
+				End: &showcasepb.WaitRequest_Ttl{
+					Ttl: durationpb.New(100 * time.Millisecond),
+				},
+				Response: &showcasepb.WaitRequest_Success{
+					Success: &showcasepb.WaitResponse{Content: "hello"},
+				},
+			})
+			if err != nil {
+				t.Fatalf("Wait() unexpected error: %v", err)
+			}
+			if _, err := op.Wait(context.Background()); err != nil {
+				t.Fatalf("op.Wait() unexpected error: %v", err)
+			}
+			if spy.called != 1 {
+				t.Errorf("CallOptions.Wait Resolve calls = %d, want 1", spy.called)
+			}
+		})
+
+		t.Run(typ+"/Expand", func(t *testing.T) {
+			spy := &callOptionSpy{}
+			orig := client.CallOptions.Expand
+			client.CallOptions.Expand = append(append([]gax.CallOption(nil), orig...), spy)
+			defer func() { client.CallOptions.Expand = orig }()
+
+			want := "hello world"
+			s, err := client.Expand(context.Background(), &showcasepb.ExpandRequest{Content: want})
+			if err != nil {
+				t.Fatalf("Expand() unexpected error: %v", err)
+			}
+			if err := s.Context().Err(); err != nil {
+				t.Errorf("Expand() stream context already canceled: %v", err)
+			}
+			var words []string
+			for {
+				resp, err := s.Recv()
+				if err == io.EOF {
+					break
+				}
+				if err != nil {
+					t.Fatalf("Expand().Recv() unexpected error: %v", err)
+				}
+				words = append(words, resp.GetContent())
+			}
+			if got := strings.Join(words, " "); got != want {
+				t.Errorf("Expand() = %q, want %q", got, want)
+			}
+			if spy.called != 1 {
+				t.Errorf("CallOptions.Expand Resolve calls = %d, want 1", spy.called)
+			}
+		})
+	}
+}
+
 func TestTestIamPermissions_missingResource(t *testing.T) {
 	defer check(t)
 	want := codes.InvalidArgument
