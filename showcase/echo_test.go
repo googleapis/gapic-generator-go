@@ -922,7 +922,10 @@ func TestCallOptionsApplied(t *testing.T) {
 			}
 			defer func() { client.CallOptions = orig }()
 
-			resp, err := client.Echo(context.Background(), &showcasepb.EchoRequest{
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+
+			resp, err := client.Echo(ctx, &showcasepb.EchoRequest{
 				Response: &showcasepb.EchoRequest_Content{Content: "hello"},
 			})
 			if err != nil {
@@ -935,6 +938,115 @@ func TestCallOptionsApplied(t *testing.T) {
 				t.Errorf("replaced CallOptions.Echo Resolve calls = %d, want 1", spy.called)
 			}
 		})
+	}
+}
+
+type trackingReadCloser struct {
+	io.Reader
+	mu     sync.Mutex
+	closed bool
+}
+
+func (r *trackingReadCloser) Close() error {
+	r.mu.Lock()
+	r.closed = true
+	r.mu.Unlock()
+	return nil
+}
+
+func (r *trackingReadCloser) isClosed() bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.closed
+}
+
+type retryOnceErrorRoundTripper struct {
+	base     http.RoundTripper
+	mu       sync.Mutex
+	attempts int
+	errBody  *trackingReadCloser
+}
+
+func (rt *retryOnceErrorRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	rt.mu.Lock()
+	rt.attempts++
+	attempt := rt.attempts
+	rt.mu.Unlock()
+
+	if attempt == 1 {
+		return &http.Response{
+			StatusCode: http.StatusServiceUnavailable,
+			Status:     "503 Service Unavailable",
+			Body:       rt.errBody,
+			Header:     make(http.Header),
+			Request:    req,
+		}, nil
+	}
+	return rt.base.RoundTrip(req)
+}
+
+func TestExpandREST_ClosesErrorResponseBodyOnRetry(t *testing.T) {
+	defer check(t)
+
+	base := http.DefaultTransport.(*http.Transport).Clone()
+	defer base.CloseIdleConnections()
+
+	errBody := &trackingReadCloser{
+		Reader: strings.NewReader(`{"error":{"code":503,"message":"transient","status":"UNAVAILABLE"}}`),
+	}
+	rt := &retryOnceErrorRoundTripper{
+		base:    base,
+		errBody: errBody,
+	}
+
+	client, err := showcase.NewEchoRESTClient(
+		context.Background(),
+		option.WithEndpoint("http://127.0.0.1:7469"),
+		option.WithHTTPClient(&http.Client{Transport: rt}),
+	)
+	if err != nil {
+		t.Fatalf("NewEchoRESTClient() error = %v", err)
+	}
+	defer client.Close()
+
+	client.CallOptions.Expand = append(client.CallOptions.Expand, gax.WithRetry(func() gax.Retryer {
+		return gax.OnHTTPCodes(gax.Backoff{
+			Initial:    10 * time.Millisecond,
+			Max:        50 * time.Millisecond,
+			Multiplier: 2,
+		}, http.StatusServiceUnavailable)
+	}))
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	const want = "hello world"
+	s, err := client.Expand(ctx, &showcasepb.ExpandRequest{Content: want})
+	if err != nil {
+		t.Fatalf("Expand() unexpected error: %v", err)
+	}
+	var words []string
+	for {
+		resp, err := s.Recv()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatalf("Expand().Recv() unexpected error: %v", err)
+		}
+		words = append(words, resp.GetContent())
+	}
+	if got := strings.Join(words, " "); got != want {
+		t.Errorf("Expand() = %q, want %q", got, want)
+	}
+	rt.mu.Lock()
+	attempts := rt.attempts
+	rt.mu.Unlock()
+	if attempts != 2 {
+		t.Errorf("RoundTrip attempts = %d, want 2", attempts)
+	}
+	if !errBody.isClosed() {
+		t.Errorf("non-2xx streaming error response body was not closed")
 	}
 }
 
