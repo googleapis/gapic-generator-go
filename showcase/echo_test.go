@@ -22,6 +22,7 @@ import (
 	"reflect"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -454,6 +455,117 @@ func TestPaginationWithToken(t *testing.T) {
 			ndx++
 		}
 	}
+}
+
+type contextCapturingRoundTripper struct {
+	base      http.RoundTripper
+	onRequest func(*http.Request)
+}
+
+func (c *contextCapturingRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	if c.onRequest != nil {
+		c.onRequest(req)
+	}
+	return c.base.RoundTrip(req)
+}
+
+func TestPaginationREST_ContextPropagation(t *testing.T) {
+	defer check(t)
+
+	type ctxKey struct{}
+	var mu sync.Mutex
+	var gotValues []any
+
+	base := http.DefaultTransport.(*http.Transport).Clone()
+	defer base.CloseIdleConnections()
+
+	rt := &contextCapturingRoundTripper{
+		base: base,
+		onRequest: func(req *http.Request) {
+			mu.Lock()
+			defer mu.Unlock()
+			gotValues = append(gotValues, req.Context().Value(ctxKey{}))
+		},
+	}
+
+	client, err := showcase.NewEchoRESTClient(
+		context.Background(),
+		option.WithEndpoint("http://127.0.0.1:7469"),
+		option.WithHTTPClient(&http.Client{Transport: rt}),
+	)
+	if err != nil {
+		t.Fatalf("NewEchoRESTClient() error = %v", err)
+	}
+	defer client.Close()
+
+	t.Run("propagates_context_values_across_pages", func(t *testing.T) {
+		mu.Lock()
+		gotValues = nil
+		mu.Unlock()
+
+		const wantVal = "paging-ctx-value"
+		ctx := context.WithValue(context.Background(), ctxKey{}, wantVal)
+		iter := client.PagedExpand(ctx, &showcasepb.PagedExpandRequest{
+			Content:  "foo bar biz baz",
+			PageSize: 2,
+		})
+		for {
+			_, err := iter.Next()
+			if err == iterator.Done {
+				break
+			}
+			if err != nil {
+				t.Fatalf("PagedExpand().Next() unexpected error: %v", err)
+			}
+		}
+
+		mu.Lock()
+		vals := append([]any(nil), gotValues...)
+		mu.Unlock()
+
+		if len(vals) < 2 {
+			t.Fatalf("RoundTrip calls = %d, want >= 2", len(vals))
+		}
+		for i, v := range vals {
+			if v != wantVal {
+				t.Errorf("page %d http.Request.Context().Value() = %v, want %q", i, v, wantVal)
+			}
+		}
+	})
+
+	t.Run("respects_context_cancellation_between_pages", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+
+		iter := client.PagedExpand(ctx, &showcasepb.PagedExpandRequest{
+			Content:  "foo bar biz baz",
+			PageSize: 2,
+		})
+		// Consume the first page (2 items).
+		for i := 0; i < 2; i++ {
+			if _, err := iter.Next(); err != nil {
+				t.Fatalf("page 1 item %d Next() unexpected error: %v", i, err)
+			}
+		}
+		cancel()
+		// Next fetch triggers page 2 and must fail with context.Canceled.
+		if _, err := iter.Next(); !errors.Is(err, context.Canceled) {
+			t.Errorf("page 2 Next() error = %v, want context.Canceled", err)
+		}
+	})
+
+	t.Run("respects_pre_canceled_context", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+
+		iter := client.PagedExpand(ctx, &showcasepb.PagedExpandRequest{
+			Content:  "foo bar biz baz",
+			PageSize: 2,
+		})
+		if _, err := iter.Next(); !errors.Is(err, context.Canceled) {
+			t.Errorf("Next() with canceled ctx error = %v, want context.Canceled", err)
+		}
+	})
 }
 
 // TODO(dovs): the server side is not finished for PagedExpandLegacy.

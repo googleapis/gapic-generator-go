@@ -931,7 +931,7 @@ func (g *generator) pagingRESTCall(servName string, m *descriptorpb.MethodDescri
 	p("    if err != nil {")
 	p(`      return err`)
 	p("    }")
-	// TODO: Should this http.Request use WithContext?
+	p("    httpReq = httpReq.WithContext(ctx)")
 	p("    httpReq.Header = headers")
 	p("")
 	p("    buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, %s, %q)", logBody, m.GetName())
