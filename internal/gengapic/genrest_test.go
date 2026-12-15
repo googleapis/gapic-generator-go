@@ -17,6 +17,7 @@ package gengapic
 import (
 	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	longrunning "cloud.google.com/go/longrunning/autogen/longrunningpb"
@@ -870,6 +871,8 @@ func TestGenRestMethod(t *testing.T) {
 				{Path: "google.golang.org/api/iterator"}:                         true,
 				{Path: "google.golang.org/protobuf/proto"}:                       true,
 				{Name: "foopb", Path: "google.golang.org/genproto/cloud/foo/v1"}: true,
+				{Path: "github.com/googleapis/gax-go/v2/callctx"}:                true,
+				{Name: "gax", Path: "github.com/googleapis/gax-go/v2"}:           true,
 			},
 		},
 		{
@@ -1032,5 +1035,107 @@ func TestGenRestMethod(t *testing.T) {
 			g.aux.methodToWrapper = make(map[*descriptorpb.MethodDescriptorProto]operationWrapper)
 			g.aux.opWrappers = make(map[string]operationWrapper)
 		})
+	}
+}
+
+func TestPagingRESTCall_NoOpenTelemetry(t *testing.T) {
+	const pkg = "google.cloud.foo.v1"
+	foo := &descriptorpb.DescriptorProto{Name: proto.String("Foo")}
+	foofqn := fmt.Sprintf(".%s.Foo", pkg)
+	pagedFooReq := &descriptorpb.DescriptorProto{
+		Name: proto.String("PagedFooRequest"),
+		Field: []*descriptorpb.FieldDescriptorProto{
+			{Name: proto.String("page_size"), Type: descriptorpb.FieldDescriptorProto_TYPE_INT32.Enum()},
+			{Name: proto.String("page_token"), Type: descriptorpb.FieldDescriptorProto_TYPE_STRING.Enum()},
+		},
+	}
+	pagedFooReqFQN := fmt.Sprintf(".%s.PagedFooRequest", pkg)
+	pagedFooRes := &descriptorpb.DescriptorProto{
+		Name: proto.String("PagedFooResponse"),
+		Field: []*descriptorpb.FieldDescriptorProto{
+			{
+				Name:     proto.String("foos"),
+				Type:     descriptorpb.FieldDescriptorProto_TYPE_MESSAGE.Enum(),
+				TypeName: proto.String(foofqn),
+				Label:    descriptorpb.FieldDescriptorProto_LABEL_REPEATED.Enum(),
+			},
+			{Name: proto.String("next_page_token"), Type: descriptorpb.FieldDescriptorProto_TYPE_STRING.Enum()},
+		},
+	}
+	pagedFooResFQN := fmt.Sprintf(".%s.PagedFooResponse", pkg)
+
+	pagingRPCOpt := &descriptorpb.MethodOptions{}
+	proto.SetExtension(pagingRPCOpt, annotations.E_Http, &annotations.HttpRule{
+		Pattern: &annotations.HttpRule_Get{Get: "/v1/foo"},
+	})
+	pagingRPC := &descriptorpb.MethodDescriptorProto{
+		Name:       proto.String("PagingRPC"),
+		InputType:  proto.String(pagedFooReqFQN),
+		OutputType: proto.String(pagedFooResFQN),
+		Options:    pagingRPCOpt,
+	}
+
+	s := &descriptorpb.ServiceDescriptorProto{
+		Name:    proto.String("FooService"),
+		Method:  []*descriptorpb.MethodDescriptorProto{pagingRPC},
+		Options: &descriptorpb.ServiceOptions{},
+	}
+	proto.SetExtension(s.Options, annotations.E_DefaultHost, "foo.googleapis.com")
+	f := &descriptorpb.FileDescriptorProto{
+		Package: proto.String(pkg),
+		Options: &descriptorpb.FileOptions{
+			GoPackage: proto.String("google.golang.org/genproto/cloud/foo/v1;foo"),
+		},
+		Service: []*descriptorpb.ServiceDescriptorProto{s},
+	}
+
+	g := &generator{
+		aux:     &auxTypes{iters: map[string]*iterType{}},
+		cfg:     &generatorConfig{featureEnablement: map[featureID]struct{}{}},
+		imports: map[pbinfo.ImportSpec]bool{},
+		descInfo: pbinfo.Info{
+			ParentFile: map[protoreflect.ProtoMessage]*descriptorpb.FileDescriptorProto{
+				foo:         f,
+				s:           f,
+				pagedFooReq: f,
+				pagedFooRes: f,
+			},
+			ParentElement: map[pbinfo.ProtoType]pbinfo.ProtoType{
+				pagingRPC: s,
+			},
+			Type: map[string]pbinfo.ProtoType{
+				foofqn:         foo,
+				pagedFooReqFQN: pagedFooReq,
+				pagedFooResFQN: pagedFooRes,
+			},
+		},
+	}
+
+	if err := g.genRESTMethod("Foo", s, pagingRPC); err != nil {
+		t.Fatal(err)
+	}
+
+	wantImports := map[pbinfo.ImportSpec]bool{
+		{Path: "math"}:    true,
+		{Path: "net/url"}: true,
+		{Path: "google.golang.org/protobuf/encoding/protojson"}: true,
+		{Path: "fmt"}:                                                    true,
+		{Path: "google.golang.org/api/iterator"}:                         true,
+		{Path: "google.golang.org/protobuf/proto"}:                       true,
+		{Name: "foopb", Path: "google.golang.org/genproto/cloud/foo/v1"}: true,
+	}
+	if diff := cmp.Diff(g.imports, wantImports); diff != "" {
+		t.Errorf("imports got(-),want(+):\n%s", diff)
+	}
+
+	got := g.pt.String()
+	for _, forbidden := range []string{"callctx.WithTelemetryContext", "gax.IsFeatureEnabled"} {
+		if strings.Contains(got, forbidden) {
+			t.Errorf("generated code unexpectedly contains %q when OpenTelemetryAttributesFeature is disabled:\n%s", forbidden, got)
+		}
+	}
+	wantCallOpts := "opts = append((*c.CallOptions).PagingRPC[0:len((*c.CallOptions).PagingRPC):len((*c.CallOptions).PagingRPC)], opts...)"
+	if !strings.Contains(got, wantCallOpts) {
+		t.Errorf("generated code missing %q:\n%s", wantCallOpts, got)
 	}
 }

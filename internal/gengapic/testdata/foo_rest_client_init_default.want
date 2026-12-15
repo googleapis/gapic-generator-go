@@ -101,16 +101,17 @@ func NewFooRESTClient(ctx context.Context, opts ...option.ClientOption) (*FooCli
 		return nil, err
 	}
 
-	callOpts := defaultFooRESTCallOptions()
+	client := FooClient{CallOptions: defaultFooRESTCallOptions()}
 	c := &fooRESTClient{
 		endpoint: endpoint,
 		httpClient: httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger: internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
 
-	return &FooClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 // setGoogleClientInfo sets the name and version of the application in

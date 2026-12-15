@@ -17,6 +17,7 @@ package gengapic
 import (
 	"bytes"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -1150,4 +1151,68 @@ func mixinDescriptors() []*descriptorpb.FileDescriptorProto {
 		files = append(files, fds...)
 	}
 	return files
+}
+
+func TestRestClientUtilities_DistinctClientAndOptsNames(t *testing.T) {
+	mOpts := &descriptorpb.MethodOptions{}
+	proto.SetExtension(mOpts, annotations.E_Http, &annotations.HttpRule{
+		Pattern: &annotations.HttpRule_Get{Get: "/zip"},
+	})
+	serv := &descriptorpb.ServiceDescriptorProto{
+		Name: proto.String("Foo"),
+		Method: []*descriptorpb.MethodDescriptorProto{
+			{
+				Name:       proto.String("Zip"),
+				InputType:  proto.String(".mypackage.Bar"),
+				OutputType: proto.String(".mypackage.Foo"),
+				Options:    mOpts,
+			},
+		},
+		Options: &descriptorpb.ServiceOptions{},
+	}
+	proto.SetExtension(serv.Options, annotations.E_DefaultHost, "foo.googleapis.com")
+
+	f := &descriptorpb.FileDescriptorProto{
+		Package: proto.String("mypackage"),
+		Service: []*descriptorpb.ServiceDescriptorProto{serv},
+	}
+
+	g := generator{
+		imports:  map[pbinfo.ImportSpec]bool{},
+		comments: map[proto.Message]string{},
+		descInfo: pbinfo.Of([]*descriptorpb.FileDescriptorProto{f}),
+		cfg: &generatorConfig{
+			pkgPath:           "github.com/googleapis/mypackage",
+			transports:        []transport{rest},
+			APIServiceConfig:  &serviceconfig.Service{Name: "foo.googleapis.com"},
+			featureEnablement: map[featureID]struct{}{OpenTelemetryAttributesFeature: {}},
+		},
+	}
+
+	g.restClientUtilities(serv, "BaseFoo", "Foo", false)
+	got := g.pt.String()
+
+	for _, want := range []string{
+		"func NewBaseFooRESTClient(ctx context.Context, opts ...option.ClientOption) (*BaseFooClient, error) {",
+		"client := BaseFooClient{CallOptions: defaultFooRESTCallOptions()}",
+		"CallOptions: &client.CallOptions,",
+		"client.CallOptions.Zip = append(client.CallOptions.Zip, gax.WithClientMetrics(metrics))",
+		"client.CallOptions.Zip = append(client.CallOptions.Zip, gax.WithClientTracing(tracing))",
+		"client.CallOptions.Zip = append(client.CallOptions.Zip, gax.WithClientLogging(logging))",
+		"client.internalClient = c",
+		"return &client, nil",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("restClientUtilities() missing %q:\n%s", want, got)
+		}
+	}
+	for _, forbidden := range []string{
+		"callOpts",
+		"defaultBaseFooRESTCallOptions",
+		"client := FooClient{",
+	} {
+		if strings.Contains(got, forbidden) {
+			t.Errorf("restClientUtilities() unexpectedly contains %q:\n%s", forbidden, got)
+		}
+	}
 }

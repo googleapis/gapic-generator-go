@@ -306,6 +306,7 @@ func (g *generator) genAndCommitHelpers(scopes []string) error {
 		p("  }")
 		p(`  logger.DebugContext(ctx, "api response", "serviceName", serviceName, "rpcName", rpc, "response", internallog.HTTPResponse(resp, nil))`)
 		p("  if err = googleapi.CheckResponse(resp); err != nil {")
+		p("    resp.Body.Close()")
 		p("    return nil, err")
 		p("  }")
 		p("  return resp, nil")
