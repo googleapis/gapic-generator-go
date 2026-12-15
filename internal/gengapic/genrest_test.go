@@ -1139,3 +1139,190 @@ func TestPagingRESTCall_NoOpenTelemetry(t *testing.T) {
 		t.Errorf("generated code missing %q:\n%s", wantCallOpts, got)
 	}
 }
+
+func TestPagingRESTCall_RequestHeaders(t *testing.T) {
+	const pkg = "google.cloud.foo.v1"
+	foo := &descriptorpb.DescriptorProto{Name: proto.String("Foo")}
+	foofqn := fmt.Sprintf(".%s.Foo", pkg)
+	listReq := &descriptorpb.DescriptorProto{
+		Name: proto.String("ListFoosRequest"),
+		Field: []*descriptorpb.FieldDescriptorProto{
+			{Name: proto.String("parent"), Type: descriptorpb.FieldDescriptorProto_TYPE_STRING.Enum()},
+			{Name: proto.String("page_size"), Type: descriptorpb.FieldDescriptorProto_TYPE_INT32.Enum()},
+			{Name: proto.String("page_token"), Type: descriptorpb.FieldDescriptorProto_TYPE_STRING.Enum()},
+		},
+	}
+	listReqFQN := fmt.Sprintf(".%s.ListFoosRequest", pkg)
+	listRes := &descriptorpb.DescriptorProto{
+		Name: proto.String("ListFoosResponse"),
+		Field: []*descriptorpb.FieldDescriptorProto{
+			{
+				Name:     proto.String("foos"),
+				Type:     descriptorpb.FieldDescriptorProto_TYPE_MESSAGE.Enum(),
+				TypeName: proto.String(foofqn),
+				Label:    descriptorpb.FieldDescriptorProto_LABEL_REPEATED.Enum(),
+			},
+			{Name: proto.String("next_page_token"), Type: descriptorpb.FieldDescriptorProto_TYPE_STRING.Enum()},
+		},
+	}
+	listResFQN := fmt.Sprintf(".%s.ListFoosResponse", pkg)
+
+	baseImports := map[pbinfo.ImportSpec]bool{
+		{Path: "math"}:    true,
+		{Path: "net/url"}: true,
+		{Path: "google.golang.org/protobuf/encoding/protojson"}: true,
+		{Path: "fmt"}:                                                    true,
+		{Path: "google.golang.org/api/iterator"}:                         true,
+		{Path: "google.golang.org/protobuf/proto"}:                       true,
+		{Name: "foopb", Path: "google.golang.org/genproto/cloud/foo/v1"}: true,
+		{Path: "github.com/googleapis/gax-go/v2/callctx"}:                true,
+		{Name: "gax", Path: "github.com/googleapis/gax-go/v2"}:           true,
+	}
+
+	for _, tc := range []struct {
+		name         string
+		httpPattern  string
+		routingRule  *annotations.RoutingRule
+		extraImports []pbinfo.ImportSpec
+		wantSnippets []string
+		forbidden    []string
+	}{
+		{
+			name:        "implicit_http_path_param",
+			httpPattern: "/v1/{parent=projects/*}/foos",
+			wantSnippets: []string{
+				`hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}`,
+				`hds = append(c.xGoogHeaders, hds...)`,
+				`hds = append(hds, "Content-Type", "application/json")`,
+				`headers := gax.BuildHeaders(ctx, hds...)`,
+				`httpReq.Header = headers`,
+			},
+		},
+		{
+			name:        "dynamic_routing_supersedes_implicit",
+			httpPattern: "/v1/{parent=projects/*}/foos",
+			routingRule: &annotations.RoutingRule{
+				RoutingParameters: []*annotations.RoutingParameter{
+					{
+						Field:        "parent",
+						PathTemplate: "{routing_id=projects/*}",
+					},
+				},
+			},
+			extraImports: []pbinfo.ImportSpec{
+				{Path: "regexp"},
+				{Path: "strings"},
+			},
+			wantSnippets: []string{
+				`routingHeadersMap["routing_id"] =`,
+				`hds := []string{"x-goog-request-params", routingHeaders}`,
+				`hds = append(c.xGoogHeaders, hds...)`,
+				`hds = append(hds, "Content-Type", "application/json")`,
+				`headers := gax.BuildHeaders(ctx, hds...)`,
+				`httpReq.Header = headers`,
+			},
+			forbidden: []string{
+				`fmt.Sprintf("%s=%v", "parent"`,
+			},
+		},
+		{
+			name:        "empty_routing_rule_suppresses_implicit",
+			httpPattern: "/v1/{parent=projects/*}/foos",
+			routingRule: &annotations.RoutingRule{},
+			wantSnippets: []string{
+				`hds := append(c.xGoogHeaders, "Content-Type", "application/json")`,
+				`headers := gax.BuildHeaders(ctx, hds...)`,
+				`httpReq.Header = headers`,
+			},
+			forbidden: []string{
+				`"x-goog-request-params"`,
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			methodOpts := &descriptorpb.MethodOptions{}
+			proto.SetExtension(methodOpts, annotations.E_Http, &annotations.HttpRule{
+				Pattern: &annotations.HttpRule_Get{Get: tc.httpPattern},
+			})
+			if tc.routingRule != nil {
+				proto.SetExtension(methodOpts, annotations.E_Routing, tc.routingRule)
+			}
+			listRPC := &descriptorpb.MethodDescriptorProto{
+				Name:       proto.String("ListFoos"),
+				InputType:  proto.String(listReqFQN),
+				OutputType: proto.String(listResFQN),
+				Options:    methodOpts,
+			}
+			s := &descriptorpb.ServiceDescriptorProto{
+				Name:    proto.String("FooService"),
+				Method:  []*descriptorpb.MethodDescriptorProto{listRPC},
+				Options: &descriptorpb.ServiceOptions{},
+			}
+			proto.SetExtension(s.Options, annotations.E_DefaultHost, "foo.googleapis.com")
+			f := &descriptorpb.FileDescriptorProto{
+				Package: proto.String(pkg),
+				Options: &descriptorpb.FileOptions{
+					GoPackage: proto.String("google.golang.org/genproto/cloud/foo/v1;foo"),
+				},
+				Service: []*descriptorpb.ServiceDescriptorProto{s},
+			}
+
+			g := &generator{
+				aux: &auxTypes{iters: map[string]*iterType{}},
+				cfg: &generatorConfig{
+					featureEnablement: map[featureID]struct{}{OpenTelemetryAttributesFeature: {}},
+				},
+				imports: map[pbinfo.ImportSpec]bool{},
+				descInfo: pbinfo.Info{
+					ParentFile: map[protoreflect.ProtoMessage]*descriptorpb.FileDescriptorProto{
+						foo:     f,
+						s:       f,
+						listReq: f,
+						listRes: f,
+					},
+					ParentElement: map[pbinfo.ProtoType]pbinfo.ProtoType{
+						listRPC: s,
+					},
+					Type: map[string]pbinfo.ProtoType{
+						foofqn:     foo,
+						listReqFQN: listReq,
+						listResFQN: listRes,
+					},
+				},
+			}
+
+			if err := g.genRESTMethod("Foo", s, listRPC); err != nil {
+				t.Fatalf("genRESTMethod() unexpected error: %v", err)
+			}
+
+			wantImports := make(map[pbinfo.ImportSpec]bool, len(baseImports)+len(tc.extraImports))
+			for k, v := range baseImports {
+				wantImports[k] = v
+			}
+			for _, imp := range tc.extraImports {
+				wantImports[imp] = true
+			}
+			if diff := cmp.Diff(g.imports, wantImports); diff != "" {
+				t.Errorf("imports got(-),want(+):\n%s", diff)
+			}
+
+			got := g.pt.String()
+			for _, want := range tc.wantSnippets {
+				if !strings.Contains(got, want) {
+					t.Errorf("generated code missing %q:\n%s", want, got)
+				}
+			}
+			for _, forbidden := range tc.forbidden {
+				if strings.Contains(got, forbidden) {
+					t.Errorf("generated code unexpectedly contains %q:\n%s", forbidden, got)
+				}
+			}
+
+			fetchIdx := strings.Index(got, "it.InternalFetch = func")
+			headersIdx := strings.Index(got, "headers := gax.BuildHeaders(ctx, hds...)")
+			if fetchIdx == -1 || headersIdx == -1 || headersIdx < fetchIdx {
+				t.Errorf("expected headers to be constructed per page inside it.InternalFetch (fetchIdx=%d, headersIdx=%d):\n%s", fetchIdx, headersIdx, got)
+			}
+		})
+	}
+}
