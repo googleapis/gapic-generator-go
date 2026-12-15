@@ -1,5 +1,15 @@
 # Changes
 
+## [0.67.1](https://github.com/googleapis/gapic-generator-go/compare/v0.67.0...v0.67.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **gengapic:** apply default REST CallOptions and omit streaming timeouts ([#1856](https://github.com/googleapis/gapic-generator-go/issues/1856)) ([65c045f](https://github.com/googleapis/gapic-generator-go/commit/65c045ff4fed1649b04ef26d6c949b2178e2f463))
+* **gengapic:** close error stream body, inject paging telemetry, and wire &client.CallOptions ([#1859](https://github.com/googleapis/gapic-generator-go/issues/1859)) ([fb4e682](https://github.com/googleapis/gapic-generator-go/commit/fb4e6829f10427f305bce1e4a00f9117384e408d))
+* **gengapic:** propagate ctx to http.Request in pagingRESTCall ([#1857](https://github.com/googleapis/gapic-generator-go/issues/1857)) ([47f76c0](https://github.com/googleapis/gapic-generator-go/commit/47f76c063055da832ffcec5bc502e11091ac18d7))
+* **gengapic:** use insertRequestHeaders in pagingRESTCall ([#1860](https://github.com/googleapis/gapic-generator-go/issues/1860)) ([7017a9e](https://github.com/googleapis/gapic-generator-go/commit/7017a9ede9af31890db2d0b4ed021a08a59763c9))
+
 ## [0.67.0](https://github.com/googleapis/gapic-generator-go/compare/v0.66.1...v0.67.0) (2026-12-07)
 
 
