@@ -230,15 +230,32 @@ func (g *generator) genAndCommitHelpers(scopes []string) error {
 	p := g.printf
 	g.reset()
 	g.imports[pbinfo.ImportSpec{Path: "context"}] = true
-	g.imports[pbinfo.ImportSpec{Path: "fmt"}] = true
+	g.imports[pbinfo.ImportSpec{Path: "runtime/debug"}] = true
+	g.imports[pbinfo.ImportSpec{Path: "strings"}] = true
 	g.imports[pbinfo.ImportSpec{Path: "google.golang.org/api/option"}] = true
-	g.imports[pbinfo.ImportSpec{Path: "google.golang.org/protobuf/runtime/protoimpl"}] = true
 
 	p("const serviceName = %q", g.cfg.APIServiceConfig.GetName())
-	// Note: protoimpl currently only exposes their minor version. If they ever
-	// take a v2 we will need to update this code accordingly and/or ask them to
-	// expose the major version as well.
-	p(`var protoVersion = fmt.Sprintf("1.%%d", protoimpl.MaxVersion)`)
+	p("var protoVersion = getProtoVersion()")
+	p("")
+	p("func getProtoVersion() string {")
+	p("  bi, ok := debug.ReadBuildInfo()")
+	p("  if !ok {")
+	p(`    return "UNKNOWN"`)
+	p("  }")
+	p("  for _, dep := range bi.Deps {")
+	p(`    if dep.Path == "google.golang.org/protobuf" {`)
+	p("      v := dep.Version")
+	p("      if dep.Replace != nil {")
+	p("        v = dep.Replace.Version")
+	p("      }")
+	p(`      if v == "" || v == "(devel)" {`)
+	p(`        return "UNKNOWN"`)
+	p("      }")
+	p(`      return strings.TrimPrefix(v, "v")`)
+	p("    }")
+	p("  }")
+	p(`  return "UNKNOWN"`)
+	p("}")
 	p("")
 
 	p("// For more information on implementing a client constructor hook, see")
