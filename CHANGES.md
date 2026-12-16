@@ -1,5 +1,12 @@
 # Changes
 
+## [0.67.2](https://github.com/googleapis/gapic-generator-go/compare/v0.67.1...v0.67.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **gengapic:** enable self-signed JWT with scope for REST clients ([#1862](https://github.com/googleapis/gapic-generator-go/issues/1862)) ([1ec055e](https://github.com/googleapis/gapic-generator-go/commit/1ec055ecf7d4e4b26a09cf5bf309bff79814a244))
+
 ## [0.67.1](https://github.com/googleapis/gapic-generator-go/compare/v0.67.0...v0.67.1) (2026-12-15)
 
 
