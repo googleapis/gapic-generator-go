@@ -1194,6 +1194,7 @@ func TestRestClientUtilities_DistinctClientAndOptsNames(t *testing.T) {
 
 	for _, want := range []string{
 		"func NewBaseFooRESTClient(ctx context.Context, opts ...option.ClientOption) (*BaseFooClient, error) {",
+		"internaloption.EnableJwtWithScope(),",
 		"client := BaseFooClient{CallOptions: defaultFooRESTCallOptions()}",
 		"CallOptions: &client.CallOptions,",
 		"client.CallOptions.Zip = append(client.CallOptions.Zip, gax.WithClientMetrics(metrics))",
