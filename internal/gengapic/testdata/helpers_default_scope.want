@@ -1,5 +1,25 @@
 const serviceName = "secretmanager.googleapis.com"
-var protoVersion = fmt.Sprintf("1.%d", protoimpl.MaxVersion)
+var protoVersion = getProtoVersion()
+
+func getProtoVersion() string {
+	bi, ok := debug.ReadBuildInfo()
+	if !ok {
+		return "UNKNOWN"
+	}
+	for _, dep := range bi.Deps {
+		if dep.Path == "google.golang.org/protobuf" {
+			v := dep.Version
+			if dep.Replace != nil {
+				v = dep.Replace.Version
+			}
+			if v == "" || v == "(devel)" {
+				return "UNKNOWN"
+			}
+			return strings.TrimPrefix(v, "v")
+		}
+	}
+	return "UNKNOWN"
+}
 
 // For more information on implementing a client constructor hook, see
 // https://github.com/googleapis/google-cloud-go/wiki/Customizing-constructors.
