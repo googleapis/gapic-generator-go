@@ -27,11 +27,15 @@ import (
 )
 
 var linkParser = regexp.MustCompile(`<a\s+href=["'](.+)["']`)
-var referenceParser = regexp.MustCompile(`\[([a-zA-Z1-9._]+)\]\[[a-zA-Z1-9._]*\]`)
+var referenceParser = regexp.MustCompile(`\[([a-zA-Z0-9._]+)\]\[([a-zA-Z0-9._]*)\]`)
 
 func mdPlain(s string) string {
-	var mdr mdRenderer
-	for _, tok := range markdown.New(markdown.HTML(true)).Parse([]byte(s)) {
+	return mdPlainWithRefs(s, nil)
+}
+
+func mdPlainWithRefs(s string, resolveRef func(text, target string) string) string {
+	mdr := mdRenderer{resolveRef: resolveRef}
+	for _, tok := range markdown.New(markdown.HTML(true), markdown.Linkify(false)).Parse([]byte(s)) {
 		mdr.plain(tok)
 	}
 
@@ -50,6 +54,9 @@ type mdRenderer struct {
 	// linkOpen indicates where there is an HTML link tag opened in order to prevent
 	// printing softbreaks that would be empty lines in the tag value.
 	linkOpen bool
+	// resolveRef converts a proto reference link [text][target] into a Go doc link.
+	// Returning "" falls back to text.
+	resolveRef func(text, target string) string
 }
 
 func (m *mdRenderer) plain(t markdown.Token) {
@@ -59,10 +66,18 @@ func (m *mdRenderer) plain(t markdown.Token) {
 			m.plain(c)
 		}
 	case *markdown.Text:
-		// Strip reference links, like [Foo][bar.Foo], that are invalid markdown
-		// in the context of individual protobuf comments, down to just the
-		// link text, which in this case is "Foo".
-		content := referenceParser.ReplaceAllString(t.Content, "$1")
+		// Convert proto reference links, like [Foo][bar.Foo], using resolveRef
+		// when provided; otherwise strip to just link text ("Foo")
+		content := referenceParser.ReplaceAllStringFunc(t.Content, func(match string) string {
+			sub := referenceParser.FindStringSubmatch(match)
+			text, target := sub[1], sub[2]
+			if m.resolveRef != nil {
+				if resolved := m.resolveRef(text, target); resolved != "" {
+					return resolved
+				}
+			}
+			return text
+		})
 		m.sb.WriteString(content)
 	case *markdown.CodeInline:
 		m.sb.WriteString(t.Content)
