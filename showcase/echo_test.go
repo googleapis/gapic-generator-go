@@ -212,6 +212,7 @@ func TestXGoogeHeaders(t *testing.T) {
 	info := y.FieldByName("xGoogHeaders")
 
 	var goVersion string
+	var protoVersion string
 	var apiVersion string
 	vals := make([]string, 0)
 	for i := 0; i < info.Len(); i++ {
@@ -238,7 +239,9 @@ func TestXGoogeHeaders(t *testing.T) {
 			// properly populated.
 			if strings.HasPrefix(s, "gl-go/") {
 				goVersion = s
-				break
+			}
+			if strings.HasPrefix(s, "pb/") {
+				protoVersion = s
 			}
 		}
 	}
@@ -247,6 +250,11 @@ func TestXGoogeHeaders(t *testing.T) {
 		t.Errorf("expected Go version pair to be populated, but wasn't: %v", info)
 	} else if strings.Contains(goVersion, "UNKNOWN") {
 		t.Errorf("expected Go version pair to not be UNKNOWN: %q", goVersion)
+	}
+	if protoVersion == "" {
+		t.Errorf("expected protobuf version pair to be populated, but wasn't: %v", info)
+	} else if strings.Contains(protoVersion, "UNKNOWN") || strings.HasPrefix(protoVersion, "pb/v") {
+		t.Errorf("unexpected protobuf version pair: %q", protoVersion)
 	}
 }
 

@@ -1656,6 +1656,9 @@ func TestGenAndCommentHelpers(t *testing.T) {
 				return
 			}
 			txtdiff.Diff(t, g.pt.String(), tst.want)
+			if g.imports[pbinfo.ImportSpec{Path: "google.golang.org/protobuf/runtime/protoimpl"}] {
+				t.Errorf("helpers.go must not import google.golang.org/protobuf/runtime/protoimpl")
+			}
 			g.reset()
 		})
 	}
