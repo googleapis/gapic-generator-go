@@ -146,6 +146,11 @@ func (g *generator) internalClientIntfInit(serv *descriptorpb.ServiceDescriptorP
 			if err != nil {
 				return err
 			}
+			if !g.isCustomOp(m, getHTTPInfo(m)) {
+				if outSpec, err := g.descInfo.ImportSpec(g.descInfo.Type[m.GetOutputType()]); err == nil {
+					g.imports[outSpec] = true
+				}
+			}
 
 			p("%s(context.Context, *%s.%s, ...gax.CallOption) (%s, error)",
 				g.methodName(m), inSpec.Name, inType.GetName(), retTyp)
