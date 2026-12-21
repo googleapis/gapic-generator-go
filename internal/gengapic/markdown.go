@@ -71,7 +71,8 @@ func (m *mdRenderer) plain(t markdown.Token) {
 		// Convert proto reference links, like [Foo][bar.Foo], using resolveRef
 		// when provided; otherwise strip to just link text ("Foo")
 		//
-		// Go's comment parser doesn't support link resolution in list items
+		// List items are parsed without bullet markers, which gofmt turns into code blocks
+		// Go's comment parser doesn't support link resolution in code blocks
 		resolve := m.resolveRef
 		if m.listLevel > 0 {
 			resolve = nil

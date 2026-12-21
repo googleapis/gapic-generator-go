@@ -732,10 +732,14 @@ func (g *generator) printComment(s string, p *printer.P) {
 // a Go doc link when it resolves to a known proto type whose package
 // is imported. Otherwise, return the original string.
 func (g *generator) resolveProtoRef(text, target string) string {
-	if target == "" {
-		return text
+	lookup := target
+	if lookup == "" {
+		lookup = text
 	}
-	t, ok := g.descInfo.Type["."+strings.TrimPrefix(target, ".")]
+	t, ok := g.descInfo.Type["."+strings.TrimPrefix(lookup, ".")]
+	if !ok && g.clientProtoPkg != "" {
+		t, ok = g.descInfo.Type["."+g.clientProtoPkg+"."+strings.TrimPrefix(lookup, ".")]
+	}
 	if !ok {
 		return text
 	}

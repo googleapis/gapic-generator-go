@@ -85,6 +85,14 @@ func TestMDPlain(t *testing.T) {
 			in:   "link to [a search engine](https://www.google.com) with request type [Search][foo.bar_baz.v1.Search], [biz][][buz][baz].",
 			want: "link to a search engine (at https://www.google.com) with request type Search, bizbuz.",
 		},
+		{
+			in:   "See https://example.com/docs for details.",
+			want: "See https://example.com/docs for details.",
+		},
+		{
+			in:   "See [ListLocationsRequest.name][google.cloud.location.ListLocationsRequest.name] and [Pages][google.cloud.dialogflow.cx.v3.Page].",
+			want: "See ListLocationsRequest.name and Pages.",
+		},
 	} {
 		got := mdPlain(tst.in)
 		if got != tst.want {
@@ -171,6 +179,26 @@ func TestMDPlainWithRefs(t *testing.T) {
 			name: "unknown and shorthand refs fall back to text",
 			in:   "See [Unknown][foo.bar.Unknown] and [Secret][].",
 			want: "See Unknown and Secret.",
+		},
+		{
+			name: "bullet list items stay plain text",
+			in:   "Objects:\n* [Secret][google.cloud.secretmanager.v1.Secret]",
+			want: "Objects:\n\n  Secret",
+		},
+		{
+			name: "trailing letter falls back to plain text",
+			in:   "Lists [Secret][google.cloud.secretmanager.v1.Secret]s.",
+			want: "Lists Secrets.",
+		},
+		{
+			name: "possessive apostrophe still links",
+			in:   "Gets a [Secret][google.cloud.secretmanager.v1.Secret]'s metadata.",
+			want: "Gets a [secretmanagerpb.Secret]'s metadata.",
+		},
+		{
+			name: "map entry falls back to text",
+			in:   "See [LabelsEntry][google.cloud.secretmanager.v1.Secret.LabelsEntry].",
+			want: "See LabelsEntry.",
 		},
 	} {
 		t.Run(tst.name, func(t *testing.T) {
