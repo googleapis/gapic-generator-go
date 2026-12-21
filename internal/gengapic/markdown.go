@@ -22,6 +22,8 @@ import (
 	"log"
 	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"gitlab.com/golang-commonmark/markdown"
 )
@@ -68,17 +70,13 @@ func (m *mdRenderer) plain(t markdown.Token) {
 	case *markdown.Text:
 		// Convert proto reference links, like [Foo][bar.Foo], using resolveRef
 		// when provided; otherwise strip to just link text ("Foo")
-		content := referenceParser.ReplaceAllStringFunc(t.Content, func(match string) string {
-			sub := referenceParser.FindStringSubmatch(match)
-			text, target := sub[1], sub[2]
-			if m.resolveRef != nil {
-				if resolved := m.resolveRef(text, target); resolved != "" {
-					return resolved
-				}
-			}
-			return text
-		})
-		m.sb.WriteString(content)
+		//
+		// Go's comment parser doesn't support link resolution in list items
+		resolve := m.resolveRef
+		if m.listLevel > 0 {
+			resolve = nil
+		}
+		m.sb.WriteString(replaceProtoRefs(m.sb.String(), t.Content, resolve))
 	case *markdown.CodeInline:
 		m.sb.WriteString(t.Content)
 	case *markdown.Softbreak:
@@ -126,6 +124,58 @@ func (m *mdRenderer) plain(t markdown.Token) {
 	default:
 		log.Printf("unhandled type: %T", t)
 	}
+}
+
+// replaceProtoRefs strips [text][target] proto references to its text, or
+// resolves them to a Go doc link if resolveRef is provided.
+func replaceProtoRefs(prev, s string, resolveRef func(text, target string) string) string {
+	matches := referenceParser.FindAllStringSubmatchIndex(s, -1)
+	if len(matches) == 0 {
+		return s
+	}
+	var sb strings.Builder
+	last := 0
+	for _, idx := range matches {
+		start, end := idx[0], idx[1]
+		text := s[idx[2]:idx[3]]
+		target := s[idx[4]:idx[5]]
+
+		sb.WriteString(s[last:start])
+		before := prev
+		if sb.Len() > 0 {
+			before = sb.String()
+		}
+		replacement := text
+		if resolveRef != nil && hasDocLinkBoundaries(before, s[end:]) {
+			if resolved := resolveRef(text, target); resolved != "" {
+				replacement = resolved
+			}
+		}
+		sb.WriteString(replacement)
+		last = end
+	}
+	sb.WriteString(s[last:])
+	return sb.String()
+}
+
+func hasDocLinkBoundaries(before, after string) bool {
+	if len(before) > 0 {
+		r, _ := utf8.DecodeLastRuneInString(before)
+		if !isDocLinkBoundary(r) {
+			return false
+		}
+	}
+	if len(after) > 0 {
+		r, _ := utf8.DecodeRuneInString(after)
+		if !isDocLinkBoundary(r) {
+			return false
+		}
+	}
+	return true
+}
+
+func isDocLinkBoundary(r rune) bool {
+	return unicode.IsPunct(r) || r == ' ' || r == '\t' || r == '\n'
 }
 
 func (m *mdRenderer) html(t *markdown.HTMLInline) {

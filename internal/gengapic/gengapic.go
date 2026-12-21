@@ -739,6 +739,10 @@ func (g *generator) resolveProtoRef(text, target string) string {
 	if !ok {
 		return text
 	}
+	// Avoid parsing map entry messages.
+	if d, ok := t.(*descriptorpb.DescriptorProto); ok && d.GetOptions().GetMapEntry() {
+		return text
+	}
 	name, imp, err := g.descInfo.NameSpec(t)
 	if err != nil || imp.Name == "" {
 		return text
