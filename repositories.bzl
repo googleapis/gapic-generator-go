@@ -47,12 +47,6 @@ def com_googleapis_gapic_generator_go_repositories():
         version = "v1.1.9",
     )
     go_repository(
-        name = "com_github_davecgh_go_spew",
-        importpath = "github.com/davecgh/go-spew",
-        sum = "h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=",
-        version = "v1.1.1",
-    )
-    go_repository(
         name = "com_github_envoyproxy_go_control_plane",
         importpath = "github.com/envoyproxy/go-control-plane",
         sum = "h1:hbG2kr4RuFj222B6+7T83thSPqLjwBIfQawTkC++2HA=",
@@ -61,8 +55,8 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "com_github_envoyproxy_go_control_plane_envoy",
         importpath = "github.com/envoyproxy/go-control-plane/envoy",
-        sum = "h1:SWe0x6yfglnxuvOiYgTTnNq7QD/yvqthOh1RBI8Bj8w=",
-        version = "v1.39.1-0.20260819172001-e6e3fd93e4be",
+        sum = "h1:DybMDTfb3z9UZasQ2vRKnt7VmhjR7HDaOdflhJt7SDI=",
+        version = "v1.40.1-0.20261014170222-9c4befd3c419",
     )
     go_repository(
         name = "com_github_envoyproxy_go_control_plane_ratelimit",
@@ -83,12 +77,6 @@ def com_googleapis_gapic_generator_go_repositories():
         version = "v1.1.0",
     )
     go_repository(
-        name = "com_github_fsnotify_fsnotify",
-        importpath = "github.com/fsnotify/fsnotify",
-        sum = "h1:2Ml+OJNzbYCTzsxtv8vKSFD9PbJjmhYF14k/jKC7S9k=",
-        version = "v1.9.0",
-    )
-    go_repository(
         name = "com_github_ghodss_yaml",
         build_directives = [
             "gazelle:resolve go go gopkg.in/yaml.v2 @in_gopkg_yaml_v2//:go_default_library",
@@ -100,8 +88,8 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "com_github_go_jose_go_jose_v4",
         importpath = "github.com/go-jose/go-jose/v4",
-        sum = "h1:moDMcTHmvE6Groj34emNPLs/qtYXRVcd6S7NHbHz3kA=",
-        version = "v4.1.4",
+        sum = "h1:RjgjO2LOtWOJKUC5wpwY9LR3B3vwVAz6JS2YHfYU6eA=",
+        version = "v4.1.5",
     )
     go_repository(
         name = "com_github_go_logr_logr",
@@ -114,12 +102,6 @@ def com_googleapis_gapic_generator_go_repositories():
         importpath = "github.com/go-logr/stdr",
         sum = "h1:hSWxHoqTgW2S2qGc0LTAI563KZ5YKYRhT3MFKZMbjag=",
         version = "v1.2.2",
-    )
-    go_repository(
-        name = "com_github_go_viper_mapstructure_v2",
-        importpath = "github.com/go-viper/mapstructure/v2",
-        sum = "h1:EBsztssimR/CONLSZZ04E8qAkxNYq4Qp9LvH92wZUgs=",
-        version = "v2.4.0",
     )
     go_repository(
         name = "com_github_golang_glog",
@@ -178,14 +160,14 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "com_github_googleapis_enterprise_certificate_proxy",
         importpath = "github.com/googleapis/enterprise-certificate-proxy",
-        sum = "h1:n/6K8rCcoQQjGZ+o5irYrdwAFZIclQMXq0yeJyK2FaI=",
-        version = "v0.3.25",
+        sum = "h1:tUkykWT2z14BrEzpDRZfRUW0paM9bdGJJPbVWxcC0k4=",
+        version = "v0.3.26",
     )
     go_repository(
         name = "com_github_googleapis_gapic_showcase",
         importpath = "github.com/googleapis/gapic-showcase",
-        sum = "h1:5g2Z6PpWCvVemXxENDM/5Po/gNC26d0D5P7WJ1yfig0=",
-        version = "v0.46.0",
+        sum = "h1:amGkwYULJE7kgS2WNxcm9c9UO9s7Nxl8LZKaK1wMXS0=",
+        version = "v0.48.0",
     )
     go_repository(
         name = "com_github_googleapis_gax_go_v2",
@@ -207,8 +189,8 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "com_github_googlecloudplatform_opentelemetry_operations_go_detectors_gcp",
         importpath = "github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp",
-        sum = "h1:bN1gA3of5bXtbnLsRPrwfmbbe7A5UWFlcTHseujLnpc=",
-        version = "v1.35.0",
+        sum = "h1:rmzbFS2CkHq0y2L5LkMVWm+QXjjNEXxjmhrJqga/QGk=",
+        version = "v1.38.0",
     )
     go_repository(
         name = "com_github_googlecloudplatform_opentelemetry_operations_go_exporter_metric",
@@ -240,6 +222,7 @@ def com_googleapis_gapic_generator_go_repositories():
         sum = "h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=",
         version = "v1.1.0",
     )
+
     go_repository(
         name = "com_github_kr_pretty",
         importpath = "github.com/kr/pretty",
@@ -259,13 +242,6 @@ def com_googleapis_gapic_generator_go_repositories():
         version = "v0.2.0",
     )
     go_repository(
-        name = "com_github_pelletier_go_toml_v2",
-        importpath = "github.com/pelletier/go-toml/v2",
-        sum = "h1:mye9XuhQ6gvn5h28+VilKrrPoQVanw5PMw/TB0t5Ec4=",
-        version = "v2.2.4",
-    )
-
-    go_repository(
         name = "com_github_pkg_diff",
         importpath = "github.com/pkg/diff",
         sum = "h1:aoZm08cpOy4WuID//EZDgcC4zIxODThtZNPirFr42+A=",
@@ -276,12 +252,6 @@ def com_googleapis_gapic_generator_go_repositories():
         importpath = "github.com/planetscale/vtprotobuf",
         sum = "h1:GFCKgmp0tecUJ0sJuv4pzYCqS9+RGSn52M3FUwPs+uo=",
         version = "v0.6.1-0.20240319094008-0393e58bdf10",
-    )
-    go_repository(
-        name = "com_github_pmezard_go_difflib",
-        importpath = "github.com/pmezard/go-difflib",
-        sum = "h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=",
-        version = "v1.0.0",
     )
     go_repository(
         name = "com_github_rogpeppe_go_internal",
@@ -296,28 +266,10 @@ def com_googleapis_gapic_generator_go_repositories():
         version = "v2.1.0",
     )
     go_repository(
-        name = "com_github_sagikazarmark_locafero",
-        importpath = "github.com/sagikazarmark/locafero",
-        sum = "h1:/NQhBAkUb4+fH1jivKHWusDYFjMOOKU88eegjfxfHb4=",
-        version = "v0.12.0",
-    )
-    go_repository(
         name = "com_github_soheilhy_cmux",
         importpath = "github.com/soheilhy/cmux",
         sum = "h1:jjzc5WVemNEDTLwv9tlmemhC73tI08BNOIGwBOo10Js=",
         version = "v0.1.5",
-    )
-    go_repository(
-        name = "com_github_spf13_afero",
-        importpath = "github.com/spf13/afero",
-        sum = "h1:b/YBCLWAJdFWJTN9cLhiXXcD7mzKn9Dm86dNnfyQw1I=",
-        version = "v1.15.0",
-    )
-    go_repository(
-        name = "com_github_spf13_cast",
-        importpath = "github.com/spf13/cast",
-        sum = "h1:h2x0u2shc1QuLHfxi+cTJvs30+ZAHOGRic8uyGTDWxY=",
-        version = "v1.10.0",
     )
     go_repository(
         name = "com_github_spf13_cobra",
@@ -332,28 +284,16 @@ def com_googleapis_gapic_generator_go_repositories():
         version = "v1.0.10",
     )
     go_repository(
-        name = "com_github_spf13_viper",
-        importpath = "github.com/spf13/viper",
-        sum = "h1:x5S+0EU27Lbphp4UKm1C+1oQO+rKx36vfCoaVebLFSU=",
-        version = "v1.21.0",
-    )
-    go_repository(
         name = "com_github_spiffe_go_spiffe_v2",
         importpath = "github.com/spiffe/go-spiffe/v2",
-        sum = "h1:eXZMLsu+3MLEPJyGJkolqtVrteZfQdUpOWj6LTiDl/E=",
-        version = "v2.8.1",
+        sum = "h1:jUEsvCMD6fH25J8K/w3q/XnIx8W1lb8+YLaEEHIjHmc=",
+        version = "v2.8.2",
     )
     go_repository(
         name = "com_github_stretchr_testify",
         importpath = "github.com/stretchr/testify",
         sum = "h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=",
         version = "v1.12.1",
-    )
-    go_repository(
-        name = "com_github_subosito_gotenv",
-        importpath = "github.com/subosito/gotenv",
-        sum = "h1:9NlTDc1FTs4qu0DDq7AEtTPNw6SVm7uBMsUCUjABIf8=",
-        version = "v1.6.0",
     )
     go_repository(
         name = "com_github_zeebo_errs",
@@ -424,8 +364,8 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "com_google_cloud_go_auth",
         importpath = "cloud.google.com/go/auth",
-        sum = "h1:jW1ZLFy9oa5ai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=",
-        version = "v0.24.1-0.20261001053825-dbc26066f70a",
+        sum = "h1:ThhYrsu8wV26INpP/IohRI7r2ikmYMLSav0vMfHANbQ=",
+        version = "v0.24.7",
     )
     go_repository(
         name = "com_google_cloud_go_auth_oauth2adapt",
@@ -436,8 +376,8 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "com_google_cloud_go_bigquery",
         importpath = "cloud.google.com/go/bigquery",
-        sum = "h1:sxL6//g7a8ClT3XTT3tW6pRSDVTd2o7ionDpKjFeSw8=",
-        version = "v1.86.4",
+        sum = "h1:Py1bdq5+JPDpLUw9MIcOjkFci7sjUflEDxNSYbKm2DA=",
+        version = "v1.86.5",
     )
     go_repository(
         name = "com_google_cloud_go_cloudtasks",
@@ -472,8 +412,8 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "com_google_cloud_go_dataproc_v2",
         importpath = "cloud.google.com/go/dataproc/v2",
-        sum = "h1:knuL+7V2xTjz7072EK9p/c8/rU9UC4oloP2So4oLzfU=",
-        version = "v2.29.0",
+        sum = "h1:DWN4K4iYlU29G5Qag5zK097PkRhnWk6aN55WJ1SjvEo=",
+        version = "v2.30.0",
     )
     go_repository(
         name = "com_google_cloud_go_documentai",
@@ -490,8 +430,8 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "com_google_cloud_go_iam",
         importpath = "cloud.google.com/go/iam",
-        sum = "h1:i6EXLKyIi0Sh72p+5+Fz0PfnzB63bkneVpaBCGrjlWs=",
-        version = "v1.15.1",
+        sum = "h1:by0ySF2gp+cmYR8EGwt/dxBzt8WMnWgP8oZ4ZEKLHKI=",
+        version = "v1.16.0",
     )
     go_repository(
         name = "com_google_cloud_go_language",
@@ -584,16 +524,10 @@ def com_googleapis_gapic_generator_go_repositories():
         version = "v2.4.0",
     )
     go_repository(
-        name = "in_gopkg_yaml_v3",
-        importpath = "gopkg.in/yaml.v3",
-        sum = "h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=",
-        version = "v3.0.1",
-    )
-    go_repository(
         name = "in_yaml_go_yaml_v3",
         importpath = "go.yaml.in/yaml/v3",
-        sum = "h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=",
-        version = "v3.0.5",
+        sum = "h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=",
+        version = "v3.0.6",
     )
     go_repository(
         name = "io_opencensus_go",
@@ -604,14 +538,14 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "io_opentelemetry_go_auto_sdk",
         importpath = "go.opentelemetry.io/auto/sdk",
-        sum = "h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=",
-        version = "v1.2.1",
+        sum = "h1:ErNn7NW2t1F9CFBLb9iyPMyLRbcEd07l5m/StCe9AEE=",
+        version = "v1.2.2",
     )
     go_repository(
         name = "io_opentelemetry_go_contrib_detectors_gcp",
         importpath = "go.opentelemetry.io/contrib/detectors/gcp",
-        sum = "h1:9jR0ZPRok9ryaOQ2Wx8rg5F7Aon59mxrqbVI60/vlBk=",
-        version = "v1.45.0",
+        sum = "h1:PI8dGkqDaQkwJ8kOopqMhDTbrnK3UIeG/RCHH4HErbo=",
+        version = "v1.46.0",
     )
     go_repository(
         name = "io_opentelemetry_go_contrib_instrumentation_google_golang_org_grpc_otelgrpc",
@@ -626,8 +560,8 @@ def com_googleapis_gapic_generator_go_repositories():
             "gazelle:resolve go go.opentelemetry.io/otel/trace @io_opentelemetry_go_otel_trace//:go_default_library",
         ],
         importpath = "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
-        sum = "h1:yI1/OhfEPy7J9eoa6Sj051C7n5dvpj0QX8g4sRchg04=",
-        version = "v0.67.0",
+        sum = "h1:Tq+E65HaNbZTeqcLw6QUhsV+/EIWdkfUH2CQzcrlE5M=",
+        version = "v0.72.0",
     )
     go_repository(
         name = "io_opentelemetry_go_contrib_instrumentation_net_http_otelhttp",
@@ -640,8 +574,8 @@ def com_googleapis_gapic_generator_go_repositories():
             "gazelle:resolve go go.opentelemetry.io/otel/trace @io_opentelemetry_go_otel_trace//:go_default_library",
         ],
         importpath = "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
-        sum = "h1:8tvICD4vSTOOsNrsI4Ljf6C+6UKvpTEH5XY3JMoyPoo=",
-        version = "v0.69.0",
+        sum = "h1:LxwW/9ctSCv+QkE/cLR7M91ZIkXNMqJtEMi1vCw9U8s=",
+        version = "v0.72.0",
     )
     go_repository(
         name = "io_opentelemetry_go_otel",
@@ -651,14 +585,20 @@ def com_googleapis_gapic_generator_go_repositories():
             "gazelle:resolve go go.opentelemetry.io/otel/metric/embedded @io_opentelemetry_go_otel_metric//embedded:go_default_library",
         ],
         importpath = "go.opentelemetry.io/otel",
-        sum = "h1:j7ALJ/zgkS7Z6aeJW09p8VC9804bC+PpeTfCD4XPnOM=",
-        version = "v1.47.0",
+        sum = "h1:+B+p9J2Mt8jNFzbQddQzBt5dcwIzjYZVeRE1pPaTI6Y=",
+        version = "v1.48.0",
     )
     go_repository(
         name = "io_opentelemetry_go_otel_log",
         importpath = "go.opentelemetry.io/otel/log",
-        sum = "h1:cOTS1CcLbSQeZKanGJ+0JpF/+t4PELi3O3bbl2lqCcI=",
-        version = "v1.47.0",
+        sum = "h1:End7kfHjTOT7m2aQxasIeXyk03VkGja8OLy/z11DzOw=",
+        version = "v1.48.0",
+    )
+    go_repository(
+        name = "io_opentelemetry_go_otel_log_global",
+        importpath = "go.opentelemetry.io/otel/log/global",
+        sum = "h1:Vu8wgWqVrQM1xaDn05K3psZdq0CaWLEktGTqCYuMw4g=",
+        version = "v1.48.0",
     )
     go_repository(
         name = "io_opentelemetry_go_otel_metric",
@@ -666,14 +606,14 @@ def com_googleapis_gapic_generator_go_repositories():
             "gazelle:resolve go go.opentelemetry.io/otel/attribute @io_opentelemetry_go_otel//attribute:go_default_library",
         ],
         importpath = "go.opentelemetry.io/otel/metric",
-        sum = "h1:4PptaldXx3Eat1XjMZ68pPJEs5wrhlemctZE9a3UdWY=",
-        version = "v1.47.0",
+        sum = "h1:cnE2xH39/AzZLwuCs5Z8f0y92kdskuAz25cSU+tCXiA=",
+        version = "v1.48.0",
     )
     go_repository(
         name = "io_opentelemetry_go_otel_sdk",
         importpath = "go.opentelemetry.io/otel/sdk",
-        sum = "h1:zWXEr4j2lFefG87TU6Yg8a7ngfohIKFZHKp0Hf5hC6I=",
-        version = "v1.47.0",
+        sum = "h1:qlsDCB0xHG2Fp0MRlPAIoK/I7aMKKJJJCbLfY7U7uQI=",
+        version = "v1.48.0",
     )
     go_repository(
         name = "io_opentelemetry_go_otel_sdk_metric",
@@ -687,8 +627,8 @@ def com_googleapis_gapic_generator_go_repositories():
             "gazelle:resolve go go.opentelemetry.io/otel/attribute @io_opentelemetry_go_otel//attribute:go_default_library",
         ],
         importpath = "go.opentelemetry.io/otel/trace",
-        sum = "h1:JOjX/Oci8K94QHddo+bbfya/Ai/nf6/dt9ZfrFNWSrM=",
-        version = "v1.47.0",
+        sum = "h1:iHfNaHEbGEuR+KbEI9A53POz65oqZN4Et+QcRma2iGk=",
+        version = "v1.48.0",
     )
     go_repository(
         name = "org_golang_google_api",
@@ -697,8 +637,8 @@ def com_googleapis_gapic_generator_go_repositories():
             "gazelle:resolve go go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc @io_opentelemetry_go_contrib_instrumentation_google_golang_org_grpc_otelgrpc//:go_default_library",
         ],
         importpath = "google.golang.org/api",
-        sum = "h1:FAf4nkScNr1Zz2ng17GJFT5Cv+eJCy03T2xGcn0PJ4g=",
-        version = "v0.317.0",
+        sum = "h1:eLbEH1rQBK0YHdeZqv8WQee/zZ1o5bou5LvSCHYs+ks=",
+        version = "v0.319.0",
     )
     go_repository(
         name = "org_golang_google_appengine",
@@ -709,32 +649,32 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "org_golang_google_genproto",
         importpath = "google.golang.org/genproto",
-        sum = "h1:/rWOVMFf4eWd7HmxeSULtqoe+v4hErQgTmNbqXUlT5g=",
-        version = "v0.0.0-20261208174415-ec42e8b014cb",
+        sum = "h1:iNaxc7Rjv1QgZu86ieQrBmBOs+hdcj4hJMLy7CC2Pos=",
+        version = "v0.0.0-20261214173527-5f09e1c32006",
     )
     go_repository(
         name = "org_golang_google_genproto_googleapis_api",
         importpath = "google.golang.org/genproto/googleapis/api",
-        sum = "h1:gCcQH4NWwNzKNSZECKA7HFLmPqPzLjpi1wdn/9jHybE=",
-        version = "v0.0.0-20261202194610-22e8acf14972",
+        sum = "h1:t4cN4hekAKsWvBmX0dT+RSWUZ8WZ3/GpyK2zgNWGRko=",
+        version = "v0.0.0-20261208174415-ec42e8b014cb",
     )
     go_repository(
         name = "org_golang_google_genproto_googleapis_bytestream",
         importpath = "google.golang.org/genproto/googleapis/bytestream",
-        sum = "h1:1rCb7UcLgaXHxOmqxuvVtMlfaN0JVCJjBNLBgcd5054=",
-        version = "v0.0.0-20261118221215-c8830f628b3f",
+        sum = "h1:wfudXwPO+Cf9Qkbby2k8Yist2kqZHSuvI56maafcfJ8=",
+        version = "v0.0.0-20261208174415-ec42e8b014cb",
     )
     go_repository(
         name = "org_golang_google_genproto_googleapis_rpc",
         importpath = "google.golang.org/genproto/googleapis/rpc",
-        sum = "h1:Pv75o/IxG1jCEKnH/tjhqX6zHQaPnAnhiYqDpHPdrcA=",
-        version = "v0.0.0-20261208174415-ec42e8b014cb",
+        sum = "h1:nRxGKu/bucda0fwCwhBvJczVLFHRq7grKdRizz2j/r4=",
+        version = "v0.0.0-20261214173527-5f09e1c32006",
     )
     go_repository(
         name = "org_golang_google_grpc",
         importpath = "google.golang.org/grpc",
-        sum = "h1:Kr3YAQWURn2+s1MQ1P2VEfbUAID2sTnOByfgsilL1zg=",
-        version = "v1.85.1",
+        sum = "h1:6fjQ2dP70r1tBE0hu+9JwTqJQFM4DtwWP/nh21yt97k=",
+        version = "v1.86.0",
     )
 
     #keep: frozen due to https://github.com/googleapis/gapic-generator-go/issues/1608
@@ -754,20 +694,20 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "org_golang_x_crypto",
         importpath = "golang.org/x/crypto",
-        sum = "h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=",
-        version = "v0.59.0",
+        sum = "h1:+NM0C+V6ik1W6g+IfnOCluS/oMe9xRcsUPWL5QRmLqU=",
+        version = "v0.61.0",
     )
     go_repository(
         name = "org_golang_x_mod",
         importpath = "golang.org/x/mod",
-        sum = "h1:MFuq5J6s35W9D3IjkwyWc9vHh0nENOrt5K8Iof4ofmg=",
-        version = "v0.43.0",
+        sum = "h1:hg0fDBZ88WVX4qybWUskhnZCKlW/QT+FsC6RL0a8DhQ=",
+        version = "v0.44.0",
     )
     go_repository(
         name = "org_golang_x_net",
         importpath = "golang.org/x/net",
-        sum = "h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=",
-        version = "v0.63.0",
+        sum = "h1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=",
+        version = "v0.65.0",
     )
     go_repository(
         name = "org_golang_x_oauth2",
@@ -784,20 +724,20 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "org_golang_x_sys",
         importpath = "golang.org/x/sys",
-        sum = "h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=",
-        version = "v0.50.0",
+        sum = "h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=",
+        version = "v0.51.0",
     )
     go_repository(
         name = "org_golang_x_term",
         importpath = "golang.org/x/term",
-        sum = "h1:G6UU1eiSB8nl3DzeUGt7Mg+2SctI8tPS6Z5/mBt6cOk=",
-        version = "v0.48.0",
+        sum = "h1:oW3KVlANijdXEC55bgoaNdUeP5RwPj3Wlfc+I41q3+U=",
+        version = "v0.49.0",
     )
     go_repository(
         name = "org_golang_x_text",
         importpath = "golang.org/x/text",
-        sum = "h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=",
-        version = "v0.44.0",
+        sum = "h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=",
+        version = "v0.45.0",
     )
     go_repository(
         name = "org_golang_x_time",
@@ -808,8 +748,8 @@ def com_googleapis_gapic_generator_go_repositories():
     go_repository(
         name = "org_golang_x_tools",
         importpath = "golang.org/x/tools",
-        sum = "h1:ryxg4U63oaUYk7uOLTF37n43f4qgtGvqV4Ioit1BaEs=",
-        version = "v0.52.0",
+        sum = "h1:T3bIVp3zjHG9/aEiFk6BXxFh5/Vcbk7JA5hRq1cG8IU=",
+        version = "v0.53.0",
     )
     go_repository(
         name = "org_gonum_v1_gonum",
