@@ -716,7 +716,7 @@ func (g *generator) printComment(s string, p *printer.P) {
 		return
 	}
 
-	s = mdPlain(s)
+	s = mdPlainWithRefs(s, g.resolveProtoRef)
 
 	lines := strings.Split(s, "\n")
 	for _, l := range lines {
@@ -726,6 +726,36 @@ func (g *generator) printComment(s string, p *printer.P) {
 			p.Printf("// %s", l)
 		}
 	}
+}
+
+// resolveProtoRef converts a proto reference link [text][target] into
+// a Go doc link when it resolves to a known proto type whose package
+// is imported. Otherwise, return the original string.
+func (g *generator) resolveProtoRef(text, target string) string {
+	lookup := target
+	if lookup == "" {
+		lookup = text
+	}
+	t, ok := g.descInfo.Type["."+strings.TrimPrefix(lookup, ".")]
+	if !ok && g.clientProtoPkg != "" {
+		t, ok = g.descInfo.Type["."+g.clientProtoPkg+"."+strings.TrimPrefix(lookup, ".")]
+	}
+	if !ok {
+		return text
+	}
+	// Avoid parsing map entry messages.
+	if d, ok := t.(*descriptorpb.DescriptorProto); ok && d.GetOptions().GetMapEntry() {
+		return text
+	}
+	name, imp, err := g.descInfo.NameSpec(t)
+	if err != nil || imp.Name == "" {
+		return text
+	}
+	// Don't emit a doc link if package is not imported.
+	if !g.imports[imp] {
+		return text
+	}
+	return fmt.Sprintf("[%s.%s]", imp.Name, name)
 }
 
 // comment format-prints a string in code comments to pt using printf.
